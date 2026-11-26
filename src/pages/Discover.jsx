@@ -6,34 +6,34 @@ import { api } from '../lib/tmdb';
 import { DECADES, GENRES, todayISO } from '../lib/utils';
 
 const SORTS = [
-  { v: 'popularity.desc', label: 'Mais populares' },
-  { v: 'vote_average.desc', label: 'Mais bem avaliados' },
-  { v: 'vote_count.desc', label: 'Mais votados' },
-  { v: 'primary_release_date.desc', label: 'Lançamentos recentes' },
-  { v: 'primary_release_date.asc', label: 'Mais antigos' },
-  { v: 'revenue.desc', label: 'Maiores bilheterias' },
+  { v: 'popularity.desc', label: 'Most popular' },
+  { v: 'vote_average.desc', label: 'Highest rated' },
+  { v: 'vote_count.desc', label: 'Most voted' },
+  { v: 'primary_release_date.desc', label: 'Newest releases' },
+  { v: 'primary_release_date.asc', label: 'Oldest' },
+  { v: 'revenue.desc', label: 'Highest grossing' },
 ];
 
 const LANGS = [
-  { v: '', label: 'Qualquer idioma' },
-  { v: 'pt', label: 'Português' },
-  { v: 'en', label: 'Inglês' },
-  { v: 'fr', label: 'Francês' },
-  { v: 'it', label: 'Italiano' },
-  { v: 'es', label: 'Espanhol' },
-  { v: 'de', label: 'Alemão' },
-  { v: 'ja', label: 'Japonês' },
-  { v: 'ko', label: 'Coreano' },
-  { v: 'zh', label: 'Chinês' },
-  { v: 'sv', label: 'Sueco' },
-  { v: 'ru', label: 'Russo' },
+  { v: '', label: 'Any language' },
+  { v: 'pt', label: 'Portuguese' },
+  { v: 'en', label: 'English' },
+  { v: 'fr', label: 'French' },
+  { v: 'it', label: 'Italian' },
+  { v: 'es', label: 'Spanish' },
+  { v: 'de', label: 'German' },
+  { v: 'ja', label: 'Japanese' },
+  { v: 'ko', label: 'Korean' },
+  { v: 'zh', label: 'Chinese' },
+  { v: 'sv', label: 'Swedish' },
+  { v: 'ru', label: 'Russian' },
 ];
 
 function buildParams({ genre, decade, sort, lang }, page) {
   const p = { sort_by: sort, page };
   if (genre) p.with_genres = genre;
   if (lang) p.with_original_language = lang;
-  if (decade === 'classicos') p['primary_release_date.lte'] = '1979-12-31';
+  if (decade === 'classics') p['primary_release_date.lte'] = '1979-12-31';
   else if (decade) {
     const d = Number(decade);
     p['primary_release_date.gte'] = `${d}-01-01`;
@@ -51,10 +51,10 @@ export default function Discover() {
   const { films } = useStore();
   const [sp, setSp] = useSearchParams();
   const filters = {
-    genre: sp.get('genero') || '',
-    decade: sp.get('decada') || '',
-    sort: sp.get('ordem') || 'popularity.desc',
-    lang: sp.get('idioma') || '',
+    genre: sp.get('genre') || '',
+    decade: sp.get('decade') || '',
+    sort: sp.get('sort') || 'popularity.desc',
+    lang: sp.get('lang') || '',
   };
   const fkey = JSON.stringify(filters);
   const [hideWatched, setHideWatched] = useState(false);
@@ -96,16 +96,16 @@ export default function Discover() {
   return (
     <div className="discover">
       <header className="page-head">
-        <p className="kicker">Fichário</p>
-        <h1>Descobrir filmes</h1>
-        <p className="lede">Vasculhe o acervo por gênero, década e idioma.</p>
+        <p className="kicker">Card catalog</p>
+        <h1>Discover films</h1>
+        <p className="lede">Browse the archive by genre, decade and language.</p>
       </header>
 
       <div className="filters">
         <label>
-          <span>Gênero</span>
-          <select value={filters.genre} onChange={(e) => set('genero', e.target.value)}>
-            <option value="">Todos</option>
+          <span>Genre</span>
+          <select value={filters.genre} onChange={(e) => set('genre', e.target.value)}>
+            <option value="">All</option>
             {Object.entries(GENRES)
               .sort((a, b) => a[1].localeCompare(b[1]))
               .map(([id, name]) => (
@@ -116,20 +116,20 @@ export default function Discover() {
           </select>
         </label>
         <label>
-          <span>Época</span>
-          <select value={filters.decade} onChange={(e) => set('decada', e.target.value)}>
-            <option value="">Todas</option>
-            <option value="classicos">Clássicos (antes de 1980)</option>
+          <span>Era</span>
+          <select value={filters.decade} onChange={(e) => set('decade', e.target.value)}>
+            <option value="">All</option>
+            <option value="classics">Classics (before 1980)</option>
             {DECADES.map((d) => (
               <option key={d} value={d}>
-                Anos {String(d).slice(2)} ({d})
+                {d}s
               </option>
             ))}
           </select>
         </label>
         <label>
-          <span>Idioma original</span>
-          <select value={filters.lang} onChange={(e) => set('idioma', e.target.value)}>
+          <span>Original language</span>
+          <select value={filters.lang} onChange={(e) => set('lang', e.target.value)}>
             {LANGS.map((l) => (
               <option key={l.v} value={l.v}>
                 {l.label}
@@ -138,8 +138,8 @@ export default function Discover() {
           </select>
         </label>
         <label>
-          <span>Ordenar por</span>
-          <select value={filters.sort} onChange={(e) => set('ordem', e.target.value === 'popularity.desc' ? '' : e.target.value)}>
+          <span>Sort by</span>
+          <select value={filters.sort} onChange={(e) => set('sort', e.target.value === 'popularity.desc' ? '' : e.target.value)}>
             {SORTS.map((s) => (
               <option key={s.v} value={s.v}>
                 {s.label}
@@ -149,17 +149,17 @@ export default function Discover() {
         </label>
         <label className="check">
           <input type="checkbox" checked={hideWatched} onChange={(e) => setHideWatched(e.target.checked)} />
-          <span>Ocultar os que já vi</span>
+          <span>Hide films I’ve seen</span>
         </label>
       </div>
 
       {st.error && <ErrorNote error={st.error} />}
-      <FilmGrid films={list} empty={!st.loading && 'Nenhum filme encontrado com esses filtros.'} />
+      <FilmGrid films={list} empty={!st.loading && 'No films match these filters.'} />
       {st.loading && <Loading />}
       {!st.loading && st.page < st.totalPages && st.list.length > 0 && (
         <div className="center">
           <button className="btn" onClick={() => load(st.page + 1, false)}>
-            Abrir mais uma gaveta
+            Open another drawer
           </button>
         </div>
       )}

@@ -15,7 +15,7 @@ export default function Settings() {
 
   const doExport = () => {
     downloadFile(`the-film-cabinet-backup-${todayISO()}.json`, exportData(store));
-    setBackupMsg({ ok: true, msg: 'Backup baixado.' });
+    setBackupMsg({ ok: true, msg: 'Backup downloaded.' });
   };
 
   const pickBackup = async (e) => {
@@ -24,7 +24,7 @@ export default function Settings() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (!data.films || !Array.isArray(data.diary)) throw new Error('Arquivo não parece um backup do The Film Cabinet.');
+      if (!data.films || !Array.isArray(data.diary)) throw new Error('This file doesn’t look like a The Film Cabinet backup.');
       setPending(data);
       setBackupMsg(null);
     } catch (err) {
@@ -33,9 +33,9 @@ export default function Settings() {
   };
 
   const applyBackup = (mode) => {
-    if (mode === 'replace' && !window.confirm('Substituir tudo o que está guardado agora pelo backup?')) return;
+    if (mode === 'replace' && !window.confirm('Replace everything stored now with this backup?')) return;
     store.importBackup(pending, mode);
-    setBackupMsg({ ok: true, msg: `Backup restaurado (${Object.keys(pending.films).length} filmes, ${pending.diary.length} registros).` });
+    setBackupMsg({ ok: true, msg: `Backup restored (${Object.keys(pending.films).length} films, ${pending.diary.length} entries).` });
     setPending(null);
   };
 
@@ -46,7 +46,7 @@ export default function Settings() {
     try {
       setLb({ phase: 'reading' });
       const parsed = await readFiles(files);
-      if (!parsed.length) throw new Error('Nenhum CSV do Letterboxd reconhecido. Envie o .zip exportado ou os arquivos diary/ratings/watched/watchlist.csv.');
+      if (!parsed.length) throw new Error('No Letterboxd CSV recognized. Upload the exported .zip or the diary/ratings/watched/watchlist.csv files.');
       const items = collect(parsed);
       setLb({ phase: 'matching', done: 0, total: items.length });
       const { matched, failed } = await matchAll(items, (done, total) => setLb({ phase: 'matching', done, total }));
@@ -60,14 +60,14 @@ export default function Settings() {
   return (
     <div className="settings">
       <header className="page-head">
-        <p className="kicker">Sala de máquinas</p>
-        <h1>Ajustes</h1>
+        <p className="kicker">Projection booth</p>
+        <h1>Settings</h1>
       </header>
 
       <section className="panel">
-        <h3 className="mini-title">Chave da TMDB</h3>
+        <h3 className="mini-title">TMDB key</h3>
         <p>
-          É ela que traz pôsteres, sinopses e recomendações. Obtenha uma gratuitamente em{' '}
+          It’s what brings in posters, synopses and recommendations. Get one for free at{' '}
           <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">
             themoviedb.org/settings/api
           </a>
@@ -79,33 +79,33 @@ export default function Settings() {
       <section className="panel">
         <h3 className="mini-title">Backup</h3>
         <p>
-          Seu gabinete fica salvo apenas neste navegador. Baixe um backup de vez em quando — e use-o para levar seus dados para outro
-          computador ou celular.
+          Your cabinet is saved only in this browser. Download a backup now and then — and use it to move your data to another
+          computer or phone.
         </p>
         <div className="btn-row">
           <button className="btn" onClick={doExport}>
-            <Icon name="download" size={16} /> Baixar backup (.json)
+            <Icon name="download" size={16} /> Download backup (.json)
           </button>
           <button className="btn" onClick={() => backupInput.current?.click()}>
-            <Icon name="upload" size={16} /> Restaurar backup
+            <Icon name="upload" size={16} /> Restore backup
           </button>
           <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={pickBackup} />
         </div>
         {pending && (
           <div className="confirm-box">
             <p>
-              Backup com <strong>{Object.keys(pending.films).length}</strong> filmes e <strong>{pending.diary.length}</strong> registros. Como
-              restaurar?
+              Backup with <strong>{Object.keys(pending.films).length}</strong> films and <strong>{pending.diary.length}</strong> entries.
+              How should it be restored?
             </p>
             <div className="btn-row">
               <button className="btn primary" onClick={() => applyBackup('merge')}>
-                Mesclar com o atual
+                Merge with current
               </button>
               <button className="btn danger" onClick={() => applyBackup('replace')}>
-                Substituir tudo
+                Replace everything
               </button>
               <button className="btn ghost" onClick={() => setPending(null)}>
-                Cancelar
+                Cancel
               </button>
             </div>
           </div>
@@ -114,22 +114,22 @@ export default function Settings() {
       </section>
 
       <section className="panel">
-        <h3 className="mini-title">Importar do Letterboxd</h3>
+        <h3 className="mini-title">Import from Letterboxd</h3>
         <p>
-          No Letterboxd, vá em <em>Settings → Data → Export your data</em> e envie aqui o <strong>.zip</strong> baixado (ou os arquivos .csv).
-          Diário, notas, resenhas, curtidas (viram favoritos) e watchlist são trazidos. Nada é apagado.
+          On Letterboxd, go to <em>Settings → Data → Export your data</em> and upload the downloaded <strong>.zip</strong> here (or the .csv
+          files). Diary, ratings, reviews, likes (they become favorites) and watchlist come along. Nothing gets deleted.
         </p>
         <div className="btn-row">
           <button className="btn" onClick={() => lbInput.current?.click()} disabled={!store.settings.tmdbKey || lb?.phase === 'matching' || lb?.phase === 'reading'}>
-            <Icon name="upload" size={16} /> Escolher arquivo do Letterboxd
+            <Icon name="upload" size={16} /> Choose Letterboxd file
           </button>
           <input ref={lbInput} type="file" accept=".zip,.csv" multiple hidden onChange={importLetterboxd} />
         </div>
-        {!store.settings.tmdbKey && <p className="fine">Configure a chave da TMDB primeiro — ela é usada para identificar cada filme.</p>}
-        {lb?.phase === 'reading' && <p className="status">Lendo arquivos…</p>}
+        {!store.settings.tmdbKey && <p className="fine">Set up the TMDB key first — it’s used to identify each film.</p>}
+        {lb?.phase === 'reading' && <p className="status">Reading files…</p>}
         {lb?.phase === 'matching' && (
           <div className="status">
-            Identificando filmes na TMDB: {lb.done} de {lb.total}
+            Matching films on TMDB: {lb.done} of {lb.total}
             <span className="progress-bar">
               <span style={{ width: `${lb.total ? (lb.done / lb.total) * 100 : 0}%` }} />
             </span>
@@ -138,10 +138,10 @@ export default function Settings() {
         {lb?.phase === 'error' && <p className="status bad">{lb.msg}</p>}
         {lb?.phase === 'done' && (
           <div className="status good">
-            {lb.matched} filmes importados.
+            {lb.matched} films imported.
             {lb.failed.length > 0 && (
               <details>
-                <summary>{lb.failed.length} não foram encontrados</summary>
+                <summary>{lb.failed.length} couldn’t be found</summary>
                 <ul className="failed-list">
                   {lb.failed.map((f) => (
                     <li key={`${f.name}|${f.year}`}>
@@ -156,13 +156,13 @@ export default function Settings() {
       </section>
 
       <section className="panel danger-zone">
-        <h3 className="mini-title">Zona de perigo</h3>
-        <p>Apaga todos os filmes, listas e o diário deste navegador. A chave da TMDB é mantida.</p>
+        <h3 className="mini-title">Danger zone</h3>
+        <p>Deletes all films, lists and the diary from this browser. The TMDB key is kept.</p>
         <button
           className="btn danger"
-          onClick={() => window.confirm('Apagar TODO o gabinete? Isso não pode ser desfeito (a não ser com um backup).') && store.resetAll()}
+          onClick={() => window.confirm('Empty the WHOLE cabinet? This can’t be undone (except from a backup).') && store.resetAll()}
         >
-          <Icon name="trash" size={16} /> Esvaziar o gabinete
+          <Icon name="trash" size={16} /> Empty the cabinet
         </button>
       </section>
     </div>

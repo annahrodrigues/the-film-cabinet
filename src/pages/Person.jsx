@@ -21,7 +21,6 @@ export default function Person() {
   const { id } = useParams();
   const { films } = useStore();
   const { data, loading, error } = useAsync(() => api.person(id), [id]);
-  const en = useAsync(() => (data && !data.biography ? api.personEn(id) : null), [data]);
   const [tab, setTab] = useState(null);
   const [bioOpen, setBioOpen] = useState(false);
 
@@ -40,12 +39,12 @@ export default function Person() {
     directing: dedupe((credits.crew || []).filter((c) => c.job === 'Director')).sort(byDate),
     crew: dedupe((credits.crew || []).filter((c) => c.job !== 'Director')).sort(byDate),
   };
-  const labels = { acting: 'Atuação', directing: 'Direção', crew: 'Outras funções' };
+  const labels = { acting: 'Acting', directing: 'Directing', crew: 'Other roles' };
   const defaultTab = data.known_for_department === 'Directing' && groups.directing.length ? 'directing' : groups.acting.length ? 'acting' : 'crew';
   const current = tab || defaultTab;
   const list = groups[current];
   const seen = list.filter((m) => films[m.id]?.watched).length;
-  const bio = data.biography || en.data?.biography;
+  const bio = data.biography;
 
   return (
     <div className="person">
@@ -55,9 +54,9 @@ export default function Person() {
           <p className="kicker">{labels[defaultTab]}</p>
           <h1>{data.name}</h1>
           <p className="typed small">
-            {data.birthday && `Nasceu em ${formatDate(data.birthday)}`}
+            {data.birthday && `Born ${formatDate(data.birthday)}`}
             {data.place_of_birth && ` · ${data.place_of_birth}`}
-            {data.deathday && ` · Faleceu em ${formatDate(data.deathday)}`}
+            {data.deathday && ` · Died ${formatDate(data.deathday)}`}
           </p>
           {bio && (
             <div className={`bio ${bioOpen ? 'open' : ''}`}>
@@ -68,7 +67,7 @@ export default function Person() {
           )}
           {bio && bio.length > 600 && (
             <button className="link-btn" onClick={() => setBioOpen((v) => !v)}>
-              {bioOpen ? 'recolher' : 'ler biografia completa'}
+              {bioOpen ? 'show less' : 'read full biography'}
             </button>
           )}
         </div>
@@ -84,7 +83,7 @@ export default function Person() {
         )}
       </div>
       <p className="progress-note typed">
-        Você viu {seen} de {list.length}
+        You’ve seen {seen} of {list.length}
         <span className="progress-bar">
           <span style={{ width: `${list.length ? (seen / list.length) * 100 : 0}%` }} />
         </span>

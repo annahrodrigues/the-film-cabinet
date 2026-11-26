@@ -22,13 +22,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Routes>
           <Route element={<Layout />}>
             <Route index element={tmdb(<Home />)} />
-            <Route path="descobrir" element={tmdb(<Discover />)} />
-            <Route path="busca" element={tmdb(<Search />)} />
-            <Route path="filme/:id" element={tmdb(<Film />)} />
-            <Route path="pessoa/:id" element={tmdb(<Person />)} />
-            <Route path="gabinete" element={<Cabinet />} />
-            <Route path="ajustes" element={<Settings />} />
-            <Route path="*" element={<p className="empty">Esta gaveta não existe.</p>} />
+            <Route path="discover" element={tmdb(<Discover />)} />
+            <Route path="search" element={tmdb(<Search />)} />
+            <Route path="film/:id" element={tmdb(<Film />)} />
+            <Route path="person/:id" element={tmdb(<Person />)} />
+            <Route path="cabinet" element={<Cabinet />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="*" element={<p className="empty">This drawer doesn’t exist.</p>} />
           </Route>
         </Routes>
       </HashRouter>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-/** Avaliação de 0,5 a 5 estrelas. Clicar no valor atual limpa a nota. */
+/** Rating from 0.5 to 5 stars. Clicking the current value clears it. */
 export default function StarRating({ value, onChange, size = 30, readOnly = false }) {
   const [hover, setHover] = useState(null);
   const shown = hover ?? value ?? 0;
@@ -10,7 +10,7 @@ export default function StarRating({ value, onChange, size = 30, readOnly = fals
       style={{ '--s': `${size}px` }}
       onMouseLeave={() => setHover(null)}
       role={readOnly ? 'img' : 'group'}
-      aria-label={value ? `${String(value).replace('.', ',')} de 5 estrelas` : 'Sem nota'}
+      aria-label={value ? `${value} out of 5 stars` : 'No rating'}
     >
       {[1, 2, 3, 4, 5].map((i) => {
         const fill = shown >= i ? 100 : shown >= i - 0.5 ? 50 : 0;
@@ -25,7 +25,7 @@ export default function StarRating({ value, onChange, size = 30, readOnly = fals
                 <button
                   type="button"
                   className="half l"
-                  aria-label={`${i - 0.5} estrelas`.replace('.', ',')}
+                  aria-label={`${i - 0.5} stars`}
                   onMouseEnter={() => setHover(i - 0.5)}
                   onFocus={() => setHover(i - 0.5)}
                   onBlur={() => setHover(null)}
@@ -34,7 +34,7 @@ export default function StarRating({ value, onChange, size = 30, readOnly = fals
                 <button
                   type="button"
                   className="half r"
-                  aria-label={`${i} estrela${i > 1 ? 's' : ''}`}
+                  aria-label={`${i} star${i > 1 ? 's' : ''}`}
                   onMouseEnter={() => setHover(i)}
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}

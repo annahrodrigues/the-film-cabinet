@@ -21,7 +21,7 @@ export default function Modal({ title, onClose, children, className = '' }) {
       <div className={`modal ${className}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <header className="modal-head">
           <h3>{title}</h3>
-          <button className="icon-btn" onClick={onClose} aria-label="Fechar">
+          <button className="icon-btn" onClick={onClose} aria-label="Close">
             <Icon name="x" />
           </button>
         </header>

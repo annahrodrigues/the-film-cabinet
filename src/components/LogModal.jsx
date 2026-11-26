@@ -6,7 +6,7 @@ import Modal from './Modal';
 import StarRating from './StarRating';
 import Icon from './Icon';
 
-/** Ficha de registro no diário (nova ou edição). */
+/** Diary entry card (new or edit). */
 export default function LogModal({ film, entry, onClose }) {
   const store = useStore();
   const saved = store.films[film.id];
@@ -31,7 +31,7 @@ export default function LogModal({ film, entry, onClose }) {
   };
 
   return (
-    <Modal title={entry ? 'Editar registro' : 'Registrar no diário'} onClose={onClose} className="index-card">
+    <Modal title={entry ? 'Edit entry' : 'Log to diary'} onClose={onClose} className="index-card">
       <form className="log-form" onSubmit={save}>
         <div className="log-film">
           <Poster path={film.poster_path} title={film.title} size="w185" className="thumb" />
@@ -41,11 +41,11 @@ export default function LogModal({ film, entry, onClose }) {
           </div>
         </div>
         <label className="field">
-          <span>Assisti em</span>
+          <span>Watched on</span>
           <input type="date" value={date} max={todayISO()} required onChange={(e) => setDate(e.target.value)} />
         </label>
         <div className="field">
-          <span>Nota</span>
+          <span>Rating</span>
           <div className="log-rating">
             <StarRating value={rating} onChange={setRating} size={34} />
             <button
@@ -53,26 +53,26 @@ export default function LogModal({ film, entry, onClose }) {
               className={`heart-toggle ${favorite ? 'on' : ''}`}
               onClick={() => setFavorite((v) => !v)}
               aria-pressed={favorite}
-              title={favorite ? 'Favorito' : 'Favoritar'}
+              title={favorite ? 'Favorite' : 'Add to favorites'}
             >
               <Icon name="heart" size={26} filled={favorite} />
             </button>
           </div>
         </div>
         <label className="field">
-          <span>Anotações / resenha</span>
-          <textarea rows={6} value={review} onChange={(e) => setReview(e.target.value)} placeholder="O que ficou na memória depois que as luzes acenderam?" />
+          <span>Notes / review</span>
+          <textarea rows={6} value={review} onChange={(e) => setReview(e.target.value)} placeholder="What stayed with you after the lights came up?" />
         </label>
         <label className="check">
           <input type="checkbox" checked={rewatch} onChange={(e) => setRewatch(e.target.checked)} />
-          <span>Já tinha visto antes (revisão)</span>
+          <span>I’d seen it before (rewatch)</span>
         </label>
         <div className="modal-actions">
           <button type="button" className="btn ghost" onClick={onClose}>
-            Cancelar
+            Cancel
           </button>
           <button type="submit" className="btn primary">
-            {entry ? 'Salvar' : 'Arquivar no diário'}
+            {entry ? 'Save' : 'File it in the diary'}
           </button>
         </div>
       </form>

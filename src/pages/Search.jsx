@@ -23,25 +23,25 @@ export default function Search() {
   const total = movies.data?.total_pages || 1;
   const ppl = (people.data?.results || []).filter((p) => p.profile_path || p.known_for?.length).slice(0, 8);
 
-  if (!q) return <p className="empty">Digite algo na busca lá em cima.</p>;
+  if (!q) return <p className="empty">Type something in the search bar above.</p>;
 
   return (
     <div>
       <header className="page-head">
-        <p className="kicker">Consulta ao fichário</p>
+        <p className="kicker">Card catalog search</p>
         <h1>“{q}”</h1>
       </header>
 
       {ppl.length > 0 && (
         <section className="people-strip">
-          <h3 className="mini-title">Pessoas</h3>
+          <h3 className="mini-title">People</h3>
           <div className="people">
             {ppl.map((p) => (
-              <Link to={`/pessoa/${p.id}`} key={p.id} className="person-chip">
+              <Link to={`/person/${p.id}`} key={p.id} className="person-chip">
                 {p.profile_path ? <img src={img(p.profile_path, 'w92')} alt="" /> : <span className="avatar-blank">{p.name[0]}</span>}
                 <span>
                   <strong>{p.name}</strong>
-                  <small>{p.known_for_department === 'Directing' ? 'Direção' : p.known_for_department === 'Acting' ? 'Atuação' : p.known_for_department}</small>
+                  <small>{p.known_for_department === 'Directing' ? 'Directing' : p.known_for_department === 'Acting' ? 'Acting' : p.known_for_department}</small>
                 </span>
               </Link>
             ))}
@@ -49,13 +49,13 @@ export default function Search() {
         </section>
       )}
 
-      <h3 className="mini-title">Filmes</h3>
+      <h3 className="mini-title">Films</h3>
       {movies.error && <ErrorNote error={movies.error} />}
-      {movies.loading ? <Loading label="Procurando nas gavetas…" /> : <FilmGrid films={results} empty="Nenhum filme encontrado." />}
+      {movies.loading ? <Loading label="Searching the drawers…" /> : <FilmGrid films={results} empty="No films found." />}
       {!movies.loading && extra.page < total && (
         <div className="center">
           <button className="btn" onClick={more} disabled={extra.loading}>
-            {extra.loading ? 'Carregando…' : 'Mais resultados'}
+            {extra.loading ? 'Loading…' : 'More results'}
           </button>
         </div>
       )}

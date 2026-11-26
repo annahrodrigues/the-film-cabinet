@@ -8,61 +8,61 @@ import { useStore } from '../lib/store';
 import { GENRES, formatRuntime, formatStars, isoFromTs, monthName, shuffle, yearOf } from '../lib/utils';
 
 const TABS = [
-  { k: 'diario', label: 'Diário' },
-  { k: 'vistos', label: 'Vistos' },
-  { k: 'quero-ver', label: 'Quero ver' },
-  { k: 'favoritos', label: 'Favoritos' },
-  { k: 'avaliacoes', label: 'Avaliações' },
-  { k: 'estatisticas', label: 'Estatísticas' },
+  { k: 'diary', label: 'Diary' },
+  { k: 'watched', label: 'Watched' },
+  { k: 'watchlist', label: 'Watchlist' },
+  { k: 'favorites', label: 'Favorites' },
+  { k: 'ratings', label: 'Ratings' },
+  { k: 'stats', label: 'Stats' },
 ];
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const SORTS = {
-  recent: { label: 'Mais recentes', fn: (key) => (a, b) => (b[key] || 0) - (a[key] || 0) },
-  title: { label: 'Título (A–Z)', fn: () => (a, b) => (a.title || '').localeCompare(b.title || '', 'pt-BR') },
-  newest: { label: 'Lançamento (novos)', fn: () => (a, b) => (b.release_date || '').localeCompare(a.release_date || '') },
-  oldest: { label: 'Lançamento (antigos)', fn: () => (a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999') },
-  rating: { label: 'Sua nota', fn: () => (a, b) => (b.rating ?? -1) - (a.rating ?? -1) },
+  recent: { label: 'Most recent', fn: (key) => (a, b) => (b[key] || 0) - (a[key] || 0) },
+  title: { label: 'Title (A–Z)', fn: () => (a, b) => (a.title || '').localeCompare(b.title || '', 'en') },
+  newest: { label: 'Release (newest)', fn: () => (a, b) => (b.release_date || '').localeCompare(a.release_date || '') },
+  oldest: { label: 'Release (oldest)', fn: () => (a, b) => (a.release_date || '9999').localeCompare(b.release_date || '9999') },
+  rating: { label: 'Your rating', fn: () => (a, b) => (b.rating ?? -1) - (a.rating ?? -1) },
 };
 
 export default function Cabinet() {
   const store = useStore();
   const [sp, setSp] = useSearchParams();
-  const tab = sp.get('aba') || 'diario';
+  const tab = sp.get('tab') || 'diary';
   const all = Object.values(store.films);
   const watched = all.filter((f) => f.watched);
   const watchlist = all.filter((f) => f.watchlist);
   const favorites = all.filter((f) => f.favorite);
   const rated = all.filter((f) => f.rating != null);
-  const counts = { diario: store.diary.length, vistos: watched.length, 'quero-ver': watchlist.length, favoritos: favorites.length, avaliacoes: rated.length };
+  const counts = { diary: store.diary.length, watched: watched.length, watchlist: watchlist.length, favorites: favorites.length, ratings: rated.length };
 
   return (
     <div className="cabinet">
       <header className="page-head">
-        <p className="kicker">Arquivo pessoal</p>
-        <h1>Meu Gabinete</h1>
+        <p className="kicker">Personal archive</p>
+        <h1>My Cabinet</h1>
         <p className="lede typed">
-          {plural(watched.length, 'visto', 'vistos')} · {watchlist.length} na lista · {plural(favorites.length, 'favorito', 'favoritos')} ·{' '}
-          {plural(store.diary.length, 'registro', 'registros')}
+          {watched.length} watched · {watchlist.length} on watchlist · {plural(favorites.length, 'favorite', 'favorites')} ·{' '}
+          {plural(store.diary.length, 'entry', 'entries')}
         </p>
       </header>
 
       <div className="tabs drawer-tabs">
         {TABS.map((t) => (
-          <button key={t.k} className={tab === t.k ? 'active' : ''} onClick={() => setSp(t.k === 'diario' ? {} : { aba: t.k })}>
+          <button key={t.k} className={tab === t.k ? 'active' : ''} onClick={() => setSp(t.k === 'diary' ? {} : { tab: t.k })}>
             {t.label}
             {counts[t.k] != null && <span className="count">{counts[t.k]}</span>}
           </button>
         ))}
       </div>
 
-      {tab === 'diario' && <Diary />}
-      {tab === 'vistos' && <SortedGrid films={watched} recentKey="watchedAt" empty="Nenhum filme marcado como visto ainda." />}
-      {tab === 'quero-ver' && <Watchlist films={watchlist} />}
-      {tab === 'favoritos' && <SortedGrid films={favorites} recentKey="updatedAt" empty="Nenhum favorito ainda — toque no ♥ de um filme." />}
-      {tab === 'avaliacoes' && <Ratings films={rated} />}
-      {tab === 'estatisticas' && <Stats />}
+      {tab === 'diary' && <Diary />}
+      {tab === 'watched' && <SortedGrid films={watched} recentKey="watchedAt" empty="No films marked as watched yet." />}
+      {tab === 'watchlist' && <Watchlist films={watchlist} />}
+      {tab === 'favorites' && <SortedGrid films={favorites} recentKey="updatedAt" empty="No favorites yet — tap the ♥ on a film." />}
+      {tab === 'ratings' && <Ratings films={rated} />}
+      {tab === 'stats' && <Stats />}
     </div>
   );
 }
@@ -75,7 +75,7 @@ function SortedGrid({ films, recentKey, empty, extra }) {
       {films.length > 0 && (
         <div className="grid-toolbar">
           <label>
-            <span className="typed small">Ordenar</span>
+            <span className="typed small">Sort</span>
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
               {Object.entries(SORTS).map(([k, s]) => (
                 <option key={k} value={k}>
@@ -100,29 +100,29 @@ function Watchlist({ films }) {
       <SortedGrid
         films={films}
         recentKey="addedAt"
-        empty="Sua lista está vazia. Use o ⏱ nos filmes para guardar o que quer ver."
+        empty="Your watchlist is empty. Use the ⏱ on any film to save it for later."
         extra={
           films.length > 1 && (
             <button className="btn" onClick={roll}>
-              <Icon name="shuffle" size={16} /> Sortear o filme da noite
+              <Icon name="shuffle" size={16} /> Pick tonight’s film
             </button>
           )
         }
       />
       {pick && (
-        <Modal title="A sessão de hoje é…" onClose={() => setPick(null)} className="pick-modal">
+        <Modal title="Tonight’s feature is…" onClose={() => setPick(null)} className="pick-modal">
           <div className="pick">
-            <Link to={`/filme/${pick.id}`} onClick={() => setPick(null)}>
+            <Link to={`/film/${pick.id}`} onClick={() => setPick(null)}>
               <Poster path={pick.poster_path} title={pick.title} size="w342" />
             </Link>
             <h3>{pick.title}</h3>
             <p className="typed">{yearOf(pick.release_date)}</p>
             <div className="modal-actions">
               <button className="btn ghost" onClick={roll}>
-                <Icon name="shuffle" size={16} /> Sortear outro
+                <Icon name="shuffle" size={16} /> Pick another
               </button>
-              <Link className="btn primary" to={`/filme/${pick.id}`} onClick={() => setPick(null)}>
-                Abrir a ficha
+              <Link className="btn primary" to={`/film/${pick.id}`} onClick={() => setPick(null)}>
+                Open the film
               </Link>
             </div>
           </div>
@@ -133,7 +133,7 @@ function Watchlist({ films }) {
 }
 
 function Ratings({ films }) {
-  if (!films.length) return <p className="empty">Você ainda não avaliou nenhum filme.</p>;
+  if (!films.length) return <p className="empty">You haven’t rated any films yet.</p>;
   const groups = {};
   for (const f of films) (groups[f.rating] ||= []).push(f);
   return Object.keys(groups)
@@ -144,7 +144,7 @@ function Ratings({ films }) {
         <h3 className="rating-head">
           <StarRating value={r} readOnly size={20} /> <span className="count">{groups[r].length}</span>
         </h3>
-        <FilmGrid films={groups[r].sort((a, b) => (a.title || '').localeCompare(b.title || '', 'pt-BR'))} />
+        <FilmGrid films={groups[r].sort((a, b) => (a.title || '').localeCompare(b.title || '', 'en'))} />
       </section>
     ));
 }
@@ -160,7 +160,7 @@ function Diary() {
   if (!diary.length)
     return (
       <p className="empty">
-        O diário está em branco. Abra a ficha de um filme e clique em <strong>Registrar no diário</strong>.
+        The diary is blank. Open a film and click <strong>Log to diary</strong>.
       </p>
     );
 
@@ -176,9 +176,9 @@ function Diary() {
       {years.length > 1 && (
         <div className="grid-toolbar">
           <label>
-            <span className="typed small">Ano</span>
+            <span className="typed small">Year</span>
             <select value={year} onChange={(e) => setYear(e.target.value)}>
-              <option value="">Todos</option>
+              <option value="">All</option>
               {years.map((y) => (
                 <option key={y}>{y}</option>
               ))}
@@ -199,11 +199,11 @@ function Diary() {
                 return (
                   <li key={e.id} className="diary-row">
                     <span className="diary-day">{Number(e.date.slice(8, 10))}</span>
-                    <Link to={`/filme/${f.id}`} className="diary-thumb">
+                    <Link to={`/film/${f.id}`} className="diary-thumb">
                       <Poster path={f.poster_path} title={f.title} size="w92" />
                     </Link>
                     <div className="diary-info">
-                      <Link to={`/filme/${f.id}`} className="diary-title">
+                      <Link to={`/film/${f.id}`} className="diary-title">
                         {f.title}
                       </Link>
                       <span className="typed small">{yearOf(f.release_date)}</span>
@@ -211,9 +211,9 @@ function Diary() {
                     </div>
                     <div className="diary-marks">
                       {e.rating != null && <span className="card-stars">{formatStars(e.rating)}</span>}
-                      {f.favorite && <Icon name="heart" size={15} filled className="fav-ink" title="Favorito" />}
-                      {e.rewatch && <Icon name="repeat" size={15} title="Revisão" />}
-                      {e.review && <Icon name="review" size={15} title="Tem resenha" />}
+                      {f.favorite && <Icon name="heart" size={15} filled className="fav-ink" title="Favorite" />}
+                      {e.rewatch && <Icon name="repeat" size={15} title="Rewatch" />}
+                      {e.review && <Icon name="review" size={15} title="Has a review" />}
                     </div>
                   </li>
                 );
@@ -246,7 +246,7 @@ function Bars({ data, max, format = (v) => v }) {
 function Stats() {
   const { films, diary } = useStore();
   const watched = Object.values(films).filter((f) => f.watched);
-  if (!watched.length) return <p className="empty">As estatísticas aparecem depois dos primeiros filmes vistos.</p>;
+  if (!watched.length) return <p className="empty">Stats show up after your first watched films.</p>;
 
   const thisYear = String(new Date().getFullYear());
   const yearViews = diary.filter((e) => e.date.startsWith(thisYear)).length;
@@ -290,49 +290,49 @@ function Stats() {
       <div className="stat-cards">
         <div className="stat">
           <span className="stat-num">{watched.length}</span>
-          <span className="typed small">filmes vistos</span>
+          <span className="typed small">{watched.length === 1 ? 'film' : 'films'} watched</span>
         </div>
         <div className="stat">
           <span className="stat-num">{yearViews}</span>
-          <span className="typed small">sessões em {thisYear}</span>
+          <span className="typed small">screenings in {thisYear}</span>
         </div>
         <div className="stat">
           <span className="stat-num">{Math.round(minutes / 60)}</span>
-          <span className="typed small">horas de projeção{withRuntime < watched.length ? '*' : ''}</span>
+          <span className="typed small">hours on screen{withRuntime < watched.length ? '*' : ''}</span>
         </div>
         <div className="stat">
-          <span className="stat-num">{avg ? avg.toFixed(1).replace('.', ',') : '–'}</span>
-          <span className="typed small">nota média</span>
+          <span className="stat-num">{avg ? avg.toFixed(1) : '–'}</span>
+          <span className="typed small">average rating</span>
         </div>
       </div>
       {withRuntime < watched.length && (
         <p className="fine">
-          * Duração conhecida de {withRuntime} de {watched.length} filmes (abra a ficha de um filme para completar). Total: {formatRuntime(minutes)}.
+          * Runtime known for {withRuntime} of {watched.length} films (open a film’s page to fill it in). Total: {formatRuntime(minutes)}.
         </p>
       )}
 
       <div className="stat-panels">
         {rated.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">Distribuição das notas</h3>
+            <h3 className="mini-title">Rating distribution</h3>
             <Bars data={hist} />
           </section>
         )}
         {genres.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">Gêneros mais vistos</h3>
+            <h3 className="mini-title">Top genres</h3>
             <Bars data={genres} />
           </section>
         )}
         {decades.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">Por década de lançamento</h3>
+            <h3 className="mini-title">By release decade</h3>
             <Bars data={decades} />
           </section>
         )}
         {years.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">Sessões por ano</h3>
+            <h3 className="mini-title">Screenings per year</h3>
             <Bars data={years} />
           </section>
         )}

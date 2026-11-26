@@ -1,30 +1,30 @@
-// Utilidades gerais
+// General utilities
 
 export const GENRES = {
-  28: 'Ação',
-  12: 'Aventura',
-  16: 'Animação',
-  35: 'Comédia',
+  28: 'Action',
+  12: 'Adventure',
+  16: 'Animation',
+  35: 'Comedy',
   80: 'Crime',
-  99: 'Documentário',
+  99: 'Documentary',
   18: 'Drama',
-  10751: 'Família',
-  14: 'Fantasia',
-  36: 'História',
-  27: 'Terror',
-  10402: 'Música',
-  9648: 'Mistério',
+  10751: 'Family',
+  14: 'Fantasy',
+  36: 'History',
+  27: 'Horror',
+  10402: 'Music',
+  9648: 'Mystery',
   10749: 'Romance',
-  878: 'Ficção científica',
-  10770: 'Cinema TV',
+  878: 'Science Fiction',
+  10770: 'TV Movie',
   53: 'Thriller',
-  10752: 'Guerra',
-  37: 'Faroeste',
+  10752: 'War',
+  37: 'Western',
 };
 
 export const DECADES = [2020, 2010, 2000, 1990, 1980, 1970, 1960, 1950, 1940, 1930, 1920, 1910];
 
-/** Extrai só os metadados que guardamos de um filme (lista ou detalhe da TMDB). */
+/** Keep only the film metadata we store (from a TMDB list item or detail). */
 export function pickMeta(m) {
   const out = {
     id: Number(m.id),
@@ -56,15 +56,15 @@ export function isoFromTs(ts) {
 export const uid = () =>
   (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
 
-const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-const MONTHS_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function formatDate(iso, { short = false } = {}) {
   if (!iso) return '';
   const [y, m, d] = iso.split('-').map(Number);
   if (!m) return String(y);
   const mm = short ? MONTHS_SHORT[m - 1] : MONTHS[m - 1];
-  return d ? `${d} de ${mm} de ${y}` : `${mm} de ${y}`;
+  return d ? `${mm} ${d}, ${y}` : `${mm} ${y}`;
 }
 
 export const monthName = (m) => MONTHS[m - 1];
@@ -73,7 +73,7 @@ export function formatRuntime(min) {
   if (!min) return '';
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return h ? `${h}h${m ? ` ${String(m).padStart(2, '0')}min` : ''}` : `${m}min`;
+  return h ? `${h}h${m ? ` ${m}m` : ''}` : `${m}m`;
 }
 
 export function formatStars(r) {
@@ -81,7 +81,7 @@ export function formatStars(r) {
   return '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '');
 }
 
-export const formatNumber = (n) => new Intl.NumberFormat('pt-BR').format(n);
+export const formatNumber = (n) => new Intl.NumberFormat('en-US').format(n);
 
 export function shuffle(arr) {
   const a = [...arr];

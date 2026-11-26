@@ -7,10 +7,10 @@ import { formatDate, formatStars, shuffle, yearOf } from '../lib/utils';
 
 function greeting() {
   const h = new Date().getHours();
-  if (h < 5) return 'Sessão da madrugada';
-  if (h < 12) return 'Matinê da manhã';
-  if (h < 18) return 'Sessão da tarde';
-  return 'Sessão da noite';
+  if (h < 5) return 'Late-night screening';
+  if (h < 12) return 'Morning matinee';
+  if (h < 18) return 'Afternoon matinee';
+  return 'Evening show';
 }
 
 export default function Home() {
@@ -24,7 +24,7 @@ export default function Home() {
     [classicsPage],
   );
 
-  // Sementes para "Para você": favoritos e notas altas
+  // Seeds for "For you": favorites and high ratings
   const seeds = useMemo(() => {
     const pool = Object.values(films).filter((f) => f.favorite || f.rating >= 4);
     return shuffle(pool).slice(0, 3);
@@ -58,36 +58,36 @@ export default function Home() {
     <div className="home">
       <section className="hero">
         <p className="kicker">{greeting()}</p>
-        <h1 className="hero-title">O que vamos projetar hoje?</h1>
+        <h1 className="hero-title">What’s on the projector today?</h1>
         <p className="hero-date typed">
           {new Date()
-            .toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+            .toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
             .replace(/^./, (c) => c.toUpperCase())}
         </p>
       </section>
 
       {featured && (
-        <Link to={`/filme/${featured.id}`} className="feature">
+        <Link to={`/film/${featured.id}`} className="feature">
           <div className="feature-img" style={{ backgroundImage: `url(${img(featured.backdrop_path, 'w1280')})` }} />
           <div className="feature-body">
-            <span className="feature-tag">Em destaque esta semana</span>
+            <span className="feature-tag">Featured this week</span>
             <h2>{featured.title}</h2>
             <p className="typed">{yearOf(featured.release_date)}</p>
             <p className="feature-overview">{featured.overview}</p>
-            <span className="btn light">Ver a ficha</span>
+            <span className="btn light">See the film</span>
           </div>
         </Link>
       )}
 
       {recent.length > 0 && (
         <section className="row-section">
-          <SectionTitle title="Últimos registros do diário" more="/gabinete?aba=diario" />
+          <SectionTitle title="Latest diary entries" more="/cabinet?tab=diary" />
           <div className="film-row">
             {recent.map((e) => {
               const f = films[e.filmId];
               if (!f) return null;
               return (
-                <Link to={`/filme/${f.id}`} className="film-card diary-mini" key={e.id}>
+                <Link to={`/film/${f.id}`} className="film-card diary-mini" key={e.id}>
                   <div className="film-card-frame">
                     <Poster path={f.poster_path} title={f.title} />
                   </div>
@@ -104,40 +104,40 @@ export default function Home() {
 
       {seeds.length > 0 && (
         <FilmRow
-          title="Para você"
-          subtitle={`Porque você gostou de ${seeds.map((s) => s.title).join(', ').replace(/, ([^,]*)$/, ' e $1')}`}
+          title="For you"
+          subtitle={`Because you liked ${seeds.map((s) => s.title).join(', ').replace(/, ([^,]*)$/, ' and $1')}`}
           films={forYou.data}
           loading={forYou.loading}
           error={forYou.error}
         />
       )}
 
-      <FilmRow title="Em alta esta semana" films={trending.data?.results} loading={trending.loading} error={trending.error} more="/descobrir" />
+      <FilmRow title="Trending this week" films={trending.data?.results} loading={trending.loading} error={trending.error} more="/discover" />
 
       <FilmRow
-        title="Em cartaz nos cinemas"
-        subtitle="Na programação das salas brasileiras"
+        title="Now in theaters"
+        subtitle="Playing in cinemas in Brazil"
         films={nowPlaying.data?.results}
         loading={nowPlaying.loading}
         error={nowPlaying.error}
       />
 
       {watchlist.length > 0 && (
-        <FilmRow title="Esperando na sua lista" films={watchlist} more="/gabinete?aba=quero-ver" />
+        <FilmRow title="Waiting on your watchlist" films={watchlist} more="/cabinet?tab=watchlist" />
       )}
 
       <FilmRow
-        title="Do acervo da cinemateca"
-        subtitle="Clássicos anteriores a 1980 para descobrir"
+        title="From the archive vaults"
+        subtitle="Pre-1980 classics to discover"
         films={unseen(classics.data?.results)}
         loading={classics.loading}
         error={classics.error}
-        more="/descobrir?decada=classicos&ordem=vote_count.desc"
+        more="/discover?decade=classics&sort=vote_count.desc"
       />
 
       {!seeds.length && (
         <p className="hint">
-          Dica: favorite ♥ ou dê 4 estrelas ou mais a alguns filmes e esta página passa a trazer recomendações feitas para você.
+          Tip: favorite ♥ or give 4+ stars to a few films and this page will start bringing recommendations made for you.
         </p>
       )}
     </div>

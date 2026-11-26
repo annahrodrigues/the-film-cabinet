@@ -1,4 +1,4 @@
-// Estado do gabinete: filmes, diário e ajustes, salvos no localStorage.
+// Cabinet state: films, diary and settings, persisted in localStorage.
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { configureTmdb } from './tmdb';
 import { pickMeta, uid } from './utils';
@@ -67,18 +67,18 @@ const StoreContext = createContext(null);
 export function StoreProvider({ children }) {
   const [state, setState] = useState(load);
 
-  // Mantém o cliente da TMDB sempre com a chave atual (síncrono, antes dos filhos buscarem dados)
+  // Keep the TMDB client on the current key (synchronously, before children fetch)
   configureTmdb(state.settings.tmdbKey);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      /* armazenamento cheio ou bloqueado */
+      /* storage full or blocked */
     }
   }, [state]);
 
-  // Sincroniza entre abas abertas
+  // Sync across open tabs
   useEffect(() => {
     const onStorage = (e) => {
       if (e.key === STORAGE_KEY) setState(load());
@@ -133,7 +133,7 @@ export function StoreProvider({ children }) {
 
       setSettings: (patch) => setState((s) => ({ ...s, settings: { ...s.settings, ...patch } })),
 
-      /** Restaura um backup JSON. mode: 'merge' | 'replace' */
+      /** Restore a JSON backup. mode: 'merge' | 'replace' */
       importBackup: (data, mode) =>
         setState((s) => {
           const films = data.films || {};
@@ -161,7 +161,7 @@ export function StoreProvider({ children }) {
           return { ...s, films: merged, diary: [...s.diary, ...diary.filter((e) => !ids.has(e.id))] };
         }),
 
-      /** Aplica registros vindos da importação do Letterboxd. */
+      /** Apply records coming from a Letterboxd import. */
       bulkImport: (records) =>
         setState((s) => {
           let next = s;
@@ -205,7 +205,7 @@ export function StoreProvider({ children }) {
 
 export function useStore() {
   const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error('useStore fora do StoreProvider');
+  if (!ctx) throw new Error('useStore used outside StoreProvider');
   return ctx;
 }
 

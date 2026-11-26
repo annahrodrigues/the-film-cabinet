@@ -1,5 +1,5 @@
-// Importação do export do Letterboxd (Settings → Data → Export your data).
-// Aceita o .zip inteiro ou os .csv soltos (diary, ratings, watched, watchlist, reviews, likes/films).
+// Import a Letterboxd export (Settings → Data → Export your data).
+// Accepts the whole .zip or loose .csv files (diary, ratings, watched, watchlist, reviews, likes/films).
 import { unzipSync, strFromU8 } from 'fflate';
 import { api } from './tmdb';
 import { pickMeta } from './utils';
@@ -54,7 +54,7 @@ function classify(path, rows) {
   return null;
 }
 
-/** Lê os arquivos escolhidos e devolve [{ kind, rows }] */
+/** Read the chosen files and return [{ kind, rows }] */
 export async function readFiles(fileList) {
   const out = [];
   for (const file of fileList) {
@@ -80,7 +80,7 @@ const num = (v) => {
   return Number.isFinite(n) && n > 0 ? Math.round(n * 2) / 2 : null;
 };
 
-/** Junta tudo por filme (Nome + Ano). */
+/** Group everything per film (Name + Year). */
 export function collect(files) {
   const films = new Map();
   const get = (r) => {
@@ -89,7 +89,7 @@ export function collect(files) {
       films.set(k, { name: r.Name, year: r.Year, watched: false, rating: null, watchlist: false, liked: false, firstDate: null, entries: new Map() });
     return films.get(k);
   };
-  // ordem importa: diário antes das resenhas para casar as datas
+  // order matters: diary before reviews so dates line up
   const order = { watched: 0, ratings: 1, watchlist: 2, likes: 3, diary: 4, reviews: 5 };
   for (const { kind, rows } of [...files].sort((a, b) => order[a.kind] - order[b.kind])) {
     for (const r of rows) {
@@ -141,7 +141,7 @@ async function match(name, year) {
   return hit || null;
 }
 
-/** Casa cada filme com a TMDB. onProgress(done, total) */
+/** Match each film on TMDB. onProgress(done, total) */
 export async function matchAll(items, onProgress, concurrency = 5) {
   const matched = [];
   const failed = [];

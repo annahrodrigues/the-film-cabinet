@@ -19,7 +19,7 @@ export function Poster({ path, title, size = 'w342', className = '' }) {
   );
 }
 
-/** Pôster com ações rápidas (visto / quero ver / favorito). */
+/** Poster with quick actions (watched / watchlist / favorite). */
 export default function FilmCard({ film, caption, showTitle = true, quick = true }) {
   const store = useStore();
   const s = store.films[film.id];
@@ -27,7 +27,7 @@ export default function FilmCard({ film, caption, showTitle = true, quick = true
   return (
     <div className="film-card">
       <div className="film-card-frame">
-        <Link to={`/filme/${film.id}`} className="poster-link" title={`${title}${film.release_date ? ` (${yearOf(film.release_date)})` : ''}`}>
+        <Link to={`/film/${film.id}`} className="poster-link" title={`${title}${film.release_date ? ` (${yearOf(film.release_date)})` : ''}`}>
           <Poster path={film.poster_path} title={title} />
         </Link>
         {s && (s.watched || s.favorite || s.watchlist) && (
@@ -39,13 +39,13 @@ export default function FilmCard({ film, caption, showTitle = true, quick = true
         )}
         {quick && (
           <div className="quick">
-            <button className={s?.watched ? 'on watched' : ''} onClick={() => store.toggleWatched(film)} title={s?.watched ? 'Desmarcar visto' : 'Marcar como visto'}>
+            <button className={s?.watched ? 'on watched' : ''} onClick={() => store.toggleWatched(film)} title={s?.watched ? 'Unmark as watched' : 'Mark as watched'}>
               <Icon name="eye" size={16} />
             </button>
-            <button className={s?.watchlist ? 'on watchlist' : ''} onClick={() => store.toggleWatchlist(film)} title={s?.watchlist ? 'Tirar da lista' : 'Quero ver'}>
+            <button className={s?.watchlist ? 'on watchlist' : ''} onClick={() => store.toggleWatchlist(film)} title={s?.watchlist ? 'Remove from watchlist' : 'Add to watchlist'}>
               <Icon name="clock" size={16} />
             </button>
-            <button className={s?.favorite ? 'on fav' : ''} onClick={() => store.toggleFavorite(film)} title={s?.favorite ? 'Desfavoritar' : 'Favoritar'}>
+            <button className={s?.favorite ? 'on fav' : ''} onClick={() => store.toggleFavorite(film)} title={s?.favorite ? 'Remove from favorites' : 'Add to favorites'}>
               <Icon name="heart" size={16} filled={!!s?.favorite} />
             </button>
           </div>
@@ -53,7 +53,7 @@ export default function FilmCard({ film, caption, showTitle = true, quick = true
       </div>
       {showTitle && (
         <div className="card-meta">
-          <Link to={`/filme/${film.id}`} className="card-title">
+          <Link to={`/film/${film.id}`} className="card-title">
             {title}
           </Link>
           <span className="card-sub">
@@ -93,7 +93,7 @@ export function FilmRow({ title, subtitle, films, loading, error, more, empty })
           ))}
         </div>
       ) : (
-        <p className="empty">{empty || 'Nada por aqui.'}</p>
+        <p className="empty">{empty || 'Nothing here yet.'}</p>
       )}
     </section>
   );
@@ -108,7 +108,7 @@ export function SectionTitle({ title, subtitle, more }) {
       </div>
       {more && (
         <Link to={more} className="more-link">
-          ver mais <Icon name="arrow" size={14} />
+          see more <Icon name="arrow" size={14} />
         </Link>
       )}
     </header>
@@ -116,10 +116,10 @@ export function SectionTitle({ title, subtitle, more }) {
 }
 
 export function ErrorNote({ error }) {
-  return <p className="error-note">⚠ {error?.message || 'Algo deu errado.'}</p>;
+  return <p className="error-note">⚠ {error?.message || 'Something went wrong.'}</p>;
 }
 
-export function Loading({ label = 'Rebobinando o rolo…' }) {
+export function Loading({ label = 'Rewinding the reel…' }) {
   return (
     <div className="loading">
       <span className="reel" aria-hidden />

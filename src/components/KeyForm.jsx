@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useStore } from '../lib/store';
 import { api } from '../lib/tmdb';
 
-/** Formulário para cadastrar/validar a chave da TMDB. */
+/** Form to save and validate the TMDB key. */
 export default function KeyForm({ onSaved }) {
   const { settings, setSettings } = useStore();
   const [key, setKey] = useState(settings.tmdbKey || '');
@@ -13,14 +13,14 @@ export default function KeyForm({ onSaved }) {
     const k = key.trim();
     if (!k) {
       setSettings({ tmdbKey: '' });
-      setStatus({ ok: true, msg: 'Chave removida.' });
+      setStatus({ ok: true, msg: 'Key removed.' });
       return;
     }
-    setStatus({ loading: true, msg: 'Testando a chave…' });
+    setStatus({ loading: true, msg: 'Testing the key…' });
     try {
       await api.validate(k);
       setSettings({ tmdbKey: k });
-      setStatus({ ok: true, msg: 'Chave válida — as gavetas estão abertas!' });
+      setStatus({ ok: true, msg: 'Valid key — the drawers are open!' });
       onSaved?.();
     } catch (err) {
       setStatus({ ok: false, msg: err.message });
@@ -30,18 +30,18 @@ export default function KeyForm({ onSaved }) {
   return (
     <form className="key-form" onSubmit={save}>
       <label className="field">
-        <span>Chave da API da TMDB (API Key ou Read Access Token)</span>
+        <span>TMDB API key (API Key or Read Access Token)</span>
         <input
           type="password"
           value={key}
           onChange={(e) => setKey(e.target.value)}
-          placeholder="Cole sua chave aqui"
+          placeholder="Paste your key here"
           autoComplete="off"
           spellCheck={false}
         />
       </label>
       <button className="btn primary" disabled={status?.loading}>
-        Salvar chave
+        Save key
       </button>
       {status && <p className={`status ${status.ok === false ? 'bad' : status.ok ? 'good' : ''}`}>{status.msg}</p>}
     </form>
@@ -54,31 +54,31 @@ export function NeedsKey({ children }) {
   return (
     <div className="welcome">
       <div className="welcome-card">
-        <p className="kicker">Bem-vindo à sua cinemateca</p>
-        <h1>Antes da primeira sessão…</h1>
+        <p className="kicker">Welcome to your film archive</p>
+        <h1>Before the first screening…</h1>
         <p>
-          O The Film Cabinet busca pôsteres, sinopses, elencos e recomendações na <strong>TMDB</strong> (The Movie Database), um acervo
-          gratuito e colaborativo. Para abrir as gavetas, você precisa de uma chave pessoal — leva dois minutos:
+          The Film Cabinet pulls posters, synopses, casts and recommendations from <strong>TMDB</strong> (The Movie Database), a free,
+          community-built archive. To open the drawers you need a personal key — it takes two minutes:
         </p>
         <ol className="steps">
           <li>
-            Crie uma conta gratuita em{' '}
+            Create a free account at{' '}
             <a href="https://www.themoviedb.org/signup" target="_blank" rel="noreferrer">
               themoviedb.org
             </a>
             .
           </li>
           <li>
-            Vá em{' '}
+            Go to{' '}
             <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">
-              Configurações → API
+              Settings → API
             </a>{' '}
-            e solicite uma chave do tipo <em>Developer</em> (uso pessoal).
+            and request a <em>Developer</em> key (personal use).
           </li>
-          <li>Copie a “API Key” ou o “API Read Access Token” e cole abaixo.</li>
+          <li>Copy the “API Key” or the “API Read Access Token” and paste it below.</li>
         </ol>
         <KeyForm />
-        <p className="fine">A chave fica salva só neste navegador. Seu diário e suas listas funcionam mesmo sem ela.</p>
+        <p className="fine">The key is stored only in this browser. Your diary and lists work even without it.</p>
       </div>
     </div>
   );

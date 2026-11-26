@@ -1,4 +1,4 @@
-// Cliente mínimo da API da TMDB (https://developer.themoviedb.org)
+// Minimal TMDB API client (https://developer.themoviedb.org)
 import { useEffect, useState } from 'react';
 
 const BASE = 'https://api.themoviedb.org/3';
@@ -22,15 +22,15 @@ export const img = (path, size = 'w342') => (path ? `${IMG}${size}${path}` : nul
 export class TmdbError extends Error {}
 
 /**
- * Aceita tanto a "API Key" (v3, 32 caracteres) quanto o
- * "API Read Access Token" (v4, um JWT longo).
+ * Accepts either the "API Key" (v3, 32 chars) or the
+ * "API Read Access Token" (v4, a long JWT).
  */
 export async function tmdb(path, params = {}, { key } = {}) {
   const k = (key ?? apiKey).trim();
-  if (!k) throw new TmdbError('Chave da TMDB não configurada.');
+  if (!k) throw new TmdbError('TMDB key not set.');
   const bearer = k.length > 40;
   const url = new URL(BASE + path);
-  const p = { language: 'pt-BR', ...params };
+  const p = { language: 'en-US', ...params };
   if (!bearer) p.api_key = k;
   for (const [a, b] of Object.entries(p)) {
     if (b !== undefined && b !== null && b !== '') url.searchParams.set(a, b);
@@ -44,14 +44,14 @@ export async function tmdb(path, params = {}, { key } = {}) {
 
   const req = fetch(url, { headers }).then(async (r) => {
     if (!r.ok) {
-      let msg = `Erro ${r.status} ao falar com a TMDB.`;
+      let msg = `Error ${r.status} while talking to TMDB.`;
       try {
         const j = await r.json();
         if (j.status_message) msg = j.status_message;
       } catch {
         /* ignore */
       }
-      if (r.status === 401) msg = 'Chave da TMDB inválida.';
+      if (r.status === 401) msg = 'Invalid TMDB key.';
       throw new TmdbError(msg);
     }
     return r.json();
@@ -74,16 +74,14 @@ export const api = {
   movie: (id) =>
     tmdb(`/movie/${id}`, {
       append_to_response: 'credits,videos,recommendations,watch/providers,release_dates',
-      include_video_language: 'pt,en,null',
+      include_video_language: 'en,null',
     }),
-  movieEn: (id) => tmdb(`/movie/${id}`, { language: 'en-US' }),
   recommendations: (id) => tmdb(`/movie/${id}/recommendations`),
   person: (id) => tmdb(`/person/${id}`, { append_to_response: 'movie_credits' }),
-  personEn: (id) => tmdb(`/person/${id}`, { language: 'en-US' }),
   validate: (key) => tmdb('/configuration', {}, { key }),
 };
 
-/** Hook simples para chamadas assíncronas. */
+/** Tiny hook for async calls. */
 export function useAsync(fn, deps) {
   const [st, setSt] = useState({ data: null, error: null, loading: true });
   useEffect(() => {

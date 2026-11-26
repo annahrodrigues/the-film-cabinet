@@ -15,7 +15,7 @@ class ErrorBoundary extends Component {
     if (this.state.error)
       return (
         <div className="error-note">
-          O projetor emperrou nesta tela: {this.state.error.message}. Tente voltar ou recarregar a página.
+          The projector jammed on this screen: {this.state.error.message}. Try going back or reloading the page.
         </div>
       );
     return this.props.children;
@@ -30,7 +30,7 @@ export default function Layout() {
   const [q, setQ] = useState('');
 
   useEffect(() => {
-    if (loc.pathname === '/busca') setQ(sp.get('q') || '');
+    if (loc.pathname === '/search') setQ(sp.get('q') || '');
   }, [loc.pathname, sp]);
 
   useEffect(() => {
@@ -42,41 +42,41 @@ export default function Layout() {
     { watched: 0, watchlist: 0 },
   );
 
-  const inCabinet = loc.pathname === '/gabinete';
-  const inWatchlist = inCabinet && sp.get('aba') === 'quero-ver';
+  const inCabinet = loc.pathname === '/cabinet';
+  const inWatchlist = inCabinet && sp.get('tab') === 'watchlist';
 
   const submit = (e) => {
     e.preventDefault();
     const t = q.trim();
-    if (t) nav(`/busca?q=${encodeURIComponent(t)}`);
+    if (t) nav(`/search?q=${encodeURIComponent(t)}`);
   };
 
   return (
     <div className="app">
       <header className="marquee">
         <div className="marquee-inner">
-          <Link to="/" className="logo" aria-label="The Film Cabinet — início">
+          <Link to="/" className="logo" aria-label="The Film Cabinet — home">
             <span className="logo-top">The</span>
             <span className="logo-main">Film Cabinet</span>
-            <span className="logo-sub">cinemateca particular · est. 2026</span>
+            <span className="logo-sub">a private film archive · est. 2026</span>
           </Link>
           <form className="search" onSubmit={submit} role="search">
             <Icon name="search" size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar filme, diretor, ator…" aria-label="Buscar" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search films, directors, actors…" aria-label="Search" />
           </form>
         </div>
-        <nav className="drawers" aria-label="Principal">
+        <nav className="drawers" aria-label="Main">
           <NavLink to="/" end>
-            Início
+            Home
           </NavLink>
-          <NavLink to="/descobrir">Descobrir</NavLink>
-          <Link to="/gabinete" className={inCabinet && !inWatchlist ? 'active' : ''}>
-            Meu Gabinete <span className="count">{counts.watched}</span>
+          <NavLink to="/discover">Discover</NavLink>
+          <Link to="/cabinet" className={inCabinet && !inWatchlist ? 'active' : ''}>
+            My Cabinet <span className="count">{counts.watched}</span>
           </Link>
-          <Link to="/gabinete?aba=quero-ver" className={inWatchlist ? 'active' : ''}>
-            Quero ver <span className="count">{counts.watchlist}</span>
+          <Link to="/cabinet?tab=watchlist" className={inWatchlist ? 'active' : ''}>
+            Watchlist <span className="count">{counts.watchlist}</span>
           </Link>
-          <NavLink to="/ajustes">Ajustes</NavLink>
+          <NavLink to="/settings">Settings</NavLink>
         </nav>
       </header>
       <main className="page">
@@ -87,14 +87,14 @@ export default function Layout() {
       <footer className="footer">
         <div className="footer-rule" aria-hidden>✦ ✦ ✦</div>
         <p>
-          The Film Cabinet — seus registros ficam guardados neste navegador. Faça backups em <Link to="/ajustes">Ajustes</Link>.
+          The Film Cabinet — your records are kept in this browser. Make backups in <Link to="/settings">Settings</Link>.
         </p>
         <p className="tmdb-credit">
-          Dados e imagens de filmes fornecidos pela{' '}
+          Film data and images provided by{' '}
           <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
             TMDB
           </a>
-          . Este produto usa a API da TMDB, mas não é endossado nem certificado por ela.
+          . This product uses the TMDB API but is not endorsed or certified by TMDB.
         </p>
       </footer>
     </div>

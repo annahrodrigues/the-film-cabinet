@@ -1,34 +1,36 @@
 # The Film Cabinet
 
-Cinemateca particular, com cara de arquivo antigo: descubra filmes, registre o que já viu num diário, guarde o que quer ver, dê notas e favorite.
+A private film archive with an old-archive look: discover films, log what you've watched in a diary, keep a watchlist, rate and favorite.
 
-## O que dá para fazer
+**Live:** https://annahrodrigues.github.io/the-film-cabinet/
 
-- **Descobrir**: em alta, em cartaz no Brasil, clássicos de antes de 1980, recomendações baseadas nos seus favoritos e nas suas notas altas, e filtros por gênero, década e idioma.
-- **Ficha do filme**: sinopse, elenco, equipe, trailer, onde assistir no Brasil, classificação indicativa e filmes parecidos.
-- **Registrar**: marcar como visto, “quero ver”, favorito ♥ e nota de ½ a 5 estrelas.
-- **Diário**: registros com data, nota, resenha e marcação de revisão, agrupados por mês.
-- **Meu Gabinete**: listas de vistos, quero ver (com sorteio do “filme da noite”), favoritos, avaliações e estatísticas.
-- **Pessoas**: filmografia de diretores e atores, com “você viu X de Y”.
-- **Importar do Letterboxd**: envie o .zip exportado do Letterboxd para trazer diário, notas, resenhas, curtidas e watchlist.
-- **Backup**: exporte e restaure tudo em JSON.
+## Features
 
-## Como funciona
+- **Discover**: trending, now in theaters, pre-1980 classics, recommendations based on your favorites and high ratings, plus filters by genre, decade and language.
+- **Film page**: synopsis, cast, crew, trailer, where to watch, certification and similar films.
+- **Track**: mark as watched, add to watchlist, favorite ♥ and rate from ½ to 5 stars.
+- **Diary**: entries with date, rating, review and rewatch flag, grouped by month.
+- **My Cabinet**: watched, watchlist (with a "pick tonight's film" shuffle), favorites, ratings and stats.
+- **People**: filmographies for directors and actors, with "you've seen X of Y".
+- **Letterboxd import**: upload the .zip exported from Letterboxd to bring in your diary, ratings, reviews, likes and watchlist.
+- **Backup**: export and restore everything as JSON.
 
-- Os dados dos filmes vêm da [TMDB](https://www.themoviedb.org). Na primeira abertura, o app pede uma chave gratuita da API (Configurações → API no site da TMDB).
-- Seus registros e a chave ficam **apenas no `localStorage` do navegador**. Não há servidor nem conta. Use o backup para trocar de aparelho.
+## How it works
 
-## Rodando localmente
+- Film data comes from [TMDB](https://www.themoviedb.org). On first launch the app asks for a free API key (Settings → API on the TMDB website).
+- Your records and the key live **only in the browser's `localStorage`**. There is no server and no account. Use the backup to move between devices.
+
+## Running locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Publicação
+## Deployment
 
-Cada push na branch `main` gera o build e publica no GitHub Pages (`.github/workflows/deploy.yml`).
+Every push to `main` builds the app and publishes it to GitHub Pages (`.github/workflows/deploy.yml`).
 
 ---
 
-Este produto usa a API da TMDB, mas não é endossado nem certificado pela TMDB.
+This product uses the TMDB API but is not endorsed or certified by TMDB.

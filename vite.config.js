@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// base './' para funcionar em qualquer subcaminho (ex.: GitHub Pages)
+// base './' so it works under any sub-path (e.g. GitHub Pages)
 export default defineConfig({
   plugins: [react()],
   base: './',
