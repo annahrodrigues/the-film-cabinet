@@ -15,6 +15,7 @@ A private film archive — a 1970s film magazine with the structure of a 2000s p
 - **Letterboxd import**: upload the .zip exported from Letterboxd to bring in your diary, ratings, reviews, likes and watchlist.
 - **Backup**: export and restore everything as JSON.
 - **Account and sync**: sign in with just a username and a password to keep the same cabinet on your phone and computer. Anything saved before signing in is merged into the account.
+- **English or Portuguese**: switch the interface (and film titles and synopses from TMDB) to Brazilian Portuguese in the footer or in Settings.
 - **Light and dark themes**: follows the system, or pick one manually (the choice is remembered).
 
 ## Design
@@ -45,7 +46,7 @@ npm run db:remote
 npm run deploy                            # prints the worker URL
 ```
 
-Then set that URL as `VITE_SYNC_URL` (in `.github/workflows/deploy.yml`) so the site shows sign-in.
+Then set that URL as `VITE_SYNC_URL` in `.github/workflows/deploy.yml` so the site shows sign-in. The live server is https://the-film-cabinet-sync.linguae-sync.workers.dev.
 
 To try it locally: `npm run db:local && npm run dev` in `worker/`, and start the site with `VITE_SYNC_URL=http://localhost:8787 npm run dev`.
 

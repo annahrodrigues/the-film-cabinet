@@ -5,6 +5,7 @@ import { ExplorePanel } from '../components/Panels';
 import { useStore } from '../lib/store';
 import { api, img, useAsync } from '../lib/tmdb';
 import { formatDate, formatStars, shuffle } from '../lib/utils';
+import { joinList, t } from '../lib/i18n';
 
 export default function Home() {
   const { films, diary } = useStore();
@@ -62,7 +63,7 @@ export default function Home() {
       {trending.error && <ErrorNote error={trending.error} />}
       {featured && (
         <section className="feature" aria-labelledby="feature-title">
-          <p className="kicker">Featured</p>
+          <p className="kicker">{t('Featured')}</p>
           <Link to={`/film/${featured.id}`} className="feature-img" tabIndex={-1} aria-hidden="true">
             {featured.backdrop_path ? <img src={img(featured.backdrop_path, 'w780')} alt="" /> : <span className="poster-blank" />}
           </Link>
@@ -79,25 +80,25 @@ export default function Home() {
 
       <ExplorePanel className="only-mobile" id="explore-home" />
 
-      <FilmSection title="More to discover" films={more} loading={trending.loading} more="/discover" />
+      <FilmSection title={t('More to discover')} films={more} loading={trending.loading} more="/discover" />
 
       {recentFilms.length > 0 && (
         <section className="section">
           <header className="section-head">
-            <h2 className="section-title">From your diary</h2>
-            <Link to="/cabinet">See diary</Link>
+            <h2 className="section-title">{t('From your diary')}</h2>
+            <Link to="/cabinet">{t('See diary')}</Link>
           </header>
           <FilmGrid
             films={recentFilms}
-            captionFor={(f) => `Logged ${formatDate(f._entry.date, { short: true })}${f._entry.rating != null ? ` · ${formatStars(f._entry.rating)}` : ''}`}
+            captionFor={(f) => `${t('Logged {date}', { date: formatDate(f._entry.date, { short: true }) })}${f._entry.rating != null ? ` · ${formatStars(f._entry.rating)}` : ''}`}
           />
         </section>
       )}
 
       {seeds.length > 0 && (
         <FilmSection
-          title="For you"
-          subtitle={`Because you liked ${seeds.map((s) => s.title).join(', ').replace(/, ([^,]*)$/, ' and $1')}`}
+          title={t('For you')}
+          subtitle={t('Because you liked {titles}', { titles: joinList(seeds.map((s) => s.title)) })}
           films={forYou.data}
           loading={forYou.loading}
           error={forYou.error}
@@ -105,18 +106,18 @@ export default function Home() {
       )}
 
       <FilmSection
-        title="Now in theaters"
-        subtitle="Playing in cinemas in Brazil"
+        title={t('Now in theaters')}
+        subtitle={t('Playing in cinemas in Brazil')}
         films={nowPlaying.data?.results}
         loading={nowPlaying.loading}
         error={nowPlaying.error}
       />
 
-      {watchlist.length > 0 && <FilmSection title="Waiting on your watchlist" films={watchlist} limit={4} more="/cabinet?tab=watchlist" />}
+      {watchlist.length > 0 && <FilmSection title={t('Waiting on your watchlist')} films={watchlist} limit={4} more="/cabinet?tab=watchlist" />}
 
       <FilmSection
-        title="From the archive"
-        subtitle="Classics from before 1980"
+        title={t('From the archive')}
+        subtitle={t('Classics from before 1980')}
         films={unseen(classics.data?.results)}
         loading={classics.loading}
         error={classics.error}
@@ -124,7 +125,7 @@ export default function Home() {
       />
 
       {!seeds.length && (
-        <p className="hint meta">Tip: favorite or give 4 stars or more to a few films and a “For you” section will appear here.</p>
+        <p className="hint meta">{t('Tip: favorite or give 4 stars or more to a few films and a “For you” section will appear here.')}</p>
       )}
     </div>
   );

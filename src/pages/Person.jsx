@@ -4,6 +4,7 @@ import { ErrorNote, FilmGrid, Loading } from '../components/FilmCard';
 import { useStore } from '../lib/store';
 import { api, img, useAsync } from '../lib/tmdb';
 import { formatDate } from '../lib/utils';
+import { getLang, t } from '../lib/i18n';
 
 const byDate = (a, b) => (b.release_date || '0000').localeCompare(a.release_date || '0000');
 
@@ -21,6 +22,7 @@ export default function Person() {
   const { id } = useParams();
   const { films, people, toggleFavoritePerson } = useStore();
   const { data, loading, error } = useAsync(() => api.person(id), [id]);
+  const en = useAsync(() => (data && !data.biography && getLang() === 'pt' ? api.personEn(id) : null), [data]);
   const [tab, setTab] = useState(null);
   const [bioOpen, setBioOpen] = useState(false);
 
@@ -39,12 +41,12 @@ export default function Person() {
     directing: dedupe((credits.crew || []).filter((c) => c.job === 'Director')).sort(byDate),
     crew: dedupe((credits.crew || []).filter((c) => c.job !== 'Director')).sort(byDate),
   };
-  const labels = { acting: 'Acting', directing: 'Directing', crew: 'Other roles' };
+  const labels = { acting: t('Acting'), directing: t('Directing'), crew: t('Other roles') };
   const defaultTab = data.known_for_department === 'Directing' && groups.directing.length ? 'directing' : groups.acting.length ? 'acting' : 'crew';
   const current = tab || defaultTab;
   const list = groups[current];
   const seen = list.filter((m) => films[m.id]?.watched).length;
-  const bio = data.biography;
+  const bio = data.biography || en.data?.biography;
 
   return (
     <div className="person">
@@ -54,9 +56,9 @@ export default function Person() {
           <p className="kicker">{labels[defaultTab]}</p>
           <h1 className="page-title">{data.name}</h1>
           <p className="meta">
-            {data.birthday && `Born ${formatDate(data.birthday)}`}
+            {data.birthday && t('Born {date}', { date: formatDate(data.birthday) })}
             {data.place_of_birth && ` · ${data.place_of_birth}`}
-            {data.deathday && ` · Died ${formatDate(data.deathday)}`}
+            {data.deathday && ` · ${t('Died {date}', { date: formatDate(data.deathday) })}`}
           </p>
           <div className="actions">
             <button
@@ -66,7 +68,7 @@ export default function Person() {
               onClick={() => toggleFavoritePerson(data)}
             >
               {people[data.id] ? '♥ ' : '♡ '}
-              {data.known_for_department === 'Directing' ? 'Favorite director' : 'Favorite'}
+              {data.known_for_department === 'Directing' ? t('Favorite director') : t('Favorite')}
             </button>
           </div>
           {bio && (
@@ -78,13 +80,13 @@ export default function Person() {
           )}
           {bio && bio.length > 600 && (
             <button type="button" className="link-btn" onClick={() => setBioOpen((v) => !v)}>
-              {bioOpen ? 'show less' : 'read full biography'}
+              {bioOpen ? t('show less') : t('read full biography')}
             </button>
           )}
         </div>
       </header>
 
-      <div className="subnav" role="group" aria-label="Filmography">
+      <div className="subnav" role="group" aria-label={t('Filmography')}>
         {Object.entries(groups).map(([k, g]) =>
           g.length ? (
             <button type="button" key={k} aria-pressed={current === k} onClick={() => setTab(k)}>
@@ -94,7 +96,7 @@ export default function Person() {
         )}
       </div>
       <p className="progress-note meta">
-        You’ve seen {seen} of {list.length}
+        {t('You’ve seen {seen} of {n}', { seen, n: list.length })}
         <span className="progress-bar">
           <span style={{ width: `${list.length ? (seen / list.length) * 100 : 0}%` }} />
         </span>

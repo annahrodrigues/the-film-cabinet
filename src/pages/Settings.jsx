@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import KeyForm from '../components/KeyForm';
 import Icon from '../components/Icon';
 import { ThemeSwitch } from '../components/Panels';
+import { LanguageSwitch, t, tn } from '../lib/i18n';
 import { collect, matchAll, readFiles } from '../lib/letterboxd';
 import { exportData, useStore } from '../lib/store';
 import { downloadFile, todayISO } from '../lib/utils';
@@ -16,7 +17,7 @@ export default function Settings() {
 
   const doExport = () => {
     downloadFile(`the-film-cabinet-backup-${todayISO()}.json`, exportData(store));
-    setBackupMsg({ ok: true, msg: 'Backup downloaded.' });
+    setBackupMsg({ ok: true, msg: t('Backup downloaded.') });
   };
 
   const pickBackup = async (e) => {
@@ -29,14 +30,14 @@ export default function Settings() {
       setPending(data);
       setBackupMsg(null);
     } catch (err) {
-      setBackupMsg({ ok: false, msg: err.message });
+      setBackupMsg({ ok: false, msg: t(err.message) });
     }
   };
 
   const applyBackup = (mode) => {
-    if (mode === 'replace' && !window.confirm('Replace everything stored now with this backup?')) return;
+    if (mode === 'replace' && !window.confirm(t('Replace everything stored now with this backup?'))) return;
     store.importBackup(pending, mode);
-    setBackupMsg({ ok: true, msg: `Backup restored (${Object.keys(pending.films).length} films, ${pending.diary.length} entries).` });
+    setBackupMsg({ ok: true, msg: t('Backup restored ({films} films, {entries} entries).', { films: Object.keys(pending.films).length, entries: pending.diary.length }) });
     setPending(null);
   };
 
@@ -61,20 +62,21 @@ export default function Settings() {
   return (
     <div className="settings">
       <header className="page-head">
-        <p className="kicker">Projection booth</p>
-        <h1 className="page-title">Settings</h1>
+        <p className="kicker">{t('Projection booth')}</p>
+        <h1 className="page-title">{t('Settings')}</h1>
       </header>
 
       <section className="panel settings-panel">
-        <h2 className="panel-title">Appearance</h2>
-        <p>Follow your system, or keep the cabinet light or dark. A manual choice is remembered in this browser.</p>
+        <h2 className="panel-title">{t('Appearance')}</h2>
+        <p>{t('Choose the language, and follow your system or keep the cabinet light or dark. Your choices are remembered in this browser.')}</p>
+        <LanguageSwitch />
         <ThemeSwitch />
       </section>
 
       <section className="panel settings-panel">
-        <h2 className="panel-title">TMDB key</h2>
+        <h2 className="panel-title">{t('TMDB key')}</h2>
         <p>
-          It’s what brings in posters, synopses and recommendations. Get one for free at{' '}
+          {t('It’s what brings in posters, synopses and recommendations. Get one for free at')}{' '}
           <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">
             themoviedb.org/settings/api
           </a>
@@ -84,35 +86,33 @@ export default function Settings() {
       </section>
 
       <section className="panel settings-panel">
-        <h2 className="panel-title">Backup</h2>
+        <h2 className="panel-title">{t('Backup')}</h2>
         <p>
-          Your cabinet is saved only in this browser. Download a backup now and then — and use it to move your data to another
-          computer or phone.
+          {t('Keep a copy of your cabinet as a file. Download one now and then, even if you use an account.')}
         </p>
         <div className="btn-row">
           <button className="btn" onClick={doExport}>
-            <Icon name="download" size={16} /> Download backup (.json)
+            <Icon name="download" size={16} /> {t('Download backup (.json)')}
           </button>
           <button className="btn" onClick={() => backupInput.current?.click()}>
-            <Icon name="upload" size={16} /> Restore backup
+            <Icon name="upload" size={16} /> {t('Restore backup')}
           </button>
           <input ref={backupInput} type="file" accept="application/json,.json" hidden onChange={pickBackup} />
         </div>
         {pending && (
           <div className="confirm-box">
             <p>
-              Backup with <strong>{Object.keys(pending.films).length}</strong> films and <strong>{pending.diary.length}</strong> entries.
-              How should it be restored?
+              {t('Backup with {films} films and {entries} entries. How should it be restored?', { films: Object.keys(pending.films).length, entries: pending.diary.length })}
             </p>
             <div className="btn-row">
               <button className="btn primary" onClick={() => applyBackup('merge')}>
-                Merge with current
+                {t('Merge with current')}
               </button>
               <button className="btn danger" onClick={() => applyBackup('replace')}>
-                Replace everything
+                {t('Replace everything')}
               </button>
               <button className="btn ghost" onClick={() => setPending(null)}>
-                Cancel
+                {t('Cancel')}
               </button>
             </div>
           </div>
@@ -121,34 +121,33 @@ export default function Settings() {
       </section>
 
       <section className="panel settings-panel">
-        <h2 className="panel-title">Import from Letterboxd</h2>
+        <h2 className="panel-title">{t('Import from Letterboxd')}</h2>
         <p>
-          On Letterboxd, go to <em>Settings → Data → Export your data</em> and upload the downloaded <strong>.zip</strong> here (or the .csv
-          files). Diary, ratings, reviews, likes (they become favorites) and watchlist come along. Nothing gets deleted.
+          {t('On Letterboxd, go to Settings → Data → Export your data and upload the downloaded .zip here (or the .csv files). Diary, ratings, reviews, likes (they become favorites) and watchlist come along. Nothing gets deleted.')}
         </p>
         <div className="btn-row">
           <button className="btn" onClick={() => lbInput.current?.click()} disabled={!store.settings.tmdbKey || lb?.phase === 'matching' || lb?.phase === 'reading'}>
-            <Icon name="upload" size={16} /> Choose Letterboxd file
+            <Icon name="upload" size={16} /> {t('Choose Letterboxd file')}
           </button>
           <input ref={lbInput} type="file" accept=".zip,.csv" multiple hidden onChange={importLetterboxd} />
         </div>
-        {!store.settings.tmdbKey && <p className="meta">Set up the TMDB key first — it’s used to identify each film.</p>}
-        {lb?.phase === 'reading' && <p className="status">Reading files…</p>}
+        {!store.settings.tmdbKey && <p className="meta">{t('Set up the TMDB key first — it’s used to identify each film.')}</p>}
+        {lb?.phase === 'reading' && <p className="status">{t('Reading files…')}</p>}
         {lb?.phase === 'matching' && (
           <div className="status">
-            Matching films on TMDB: {lb.done} of {lb.total}
+            {t('Matching films on TMDB: {n} of {total}', { n: lb.done, total: lb.total })}
             <span className="progress-bar">
               <span style={{ width: `${lb.total ? (lb.done / lb.total) * 100 : 0}%` }} />
             </span>
           </div>
         )}
-        {lb?.phase === 'error' && <p className="status bad">{lb.msg}</p>}
+        {lb?.phase === 'error' && <p className="status bad">{t(lb.msg)}</p>}
         {lb?.phase === 'done' && (
           <div className="status good">
-            {lb.matched} films imported.
+            {tn(lb.matched, '{n} film imported.', '{n} films imported.')}
             {lb.failed.length > 0 && (
               <details>
-                <summary>{lb.failed.length} couldn’t be found</summary>
+                <summary>{tn(lb.failed.length, '{n} couldn’t be found', '{n} couldn’t be found')}</summary>
                 <ul className="failed-list">
                   {lb.failed.map((f) => (
                     <li key={`${f.name}|${f.year}`}>
@@ -163,13 +162,13 @@ export default function Settings() {
       </section>
 
       <section className="panel settings-panel danger-zone">
-        <h2 className="panel-title">Danger zone</h2>
-        <p>Deletes all films, lists and the diary from this browser. The TMDB key is kept.</p>
+        <h2 className="panel-title">{t('Danger zone')}</h2>
+        <p>{t('Deletes all films, lists and the diary. If you’re signed in, your account is emptied too. The TMDB key is kept.')}</p>
         <button
           className="btn danger"
-          onClick={() => window.confirm('Empty the WHOLE cabinet? This can’t be undone (except from a backup).') && store.resetAll()}
+          onClick={() => window.confirm(t('Empty the WHOLE cabinet? This can’t be undone (except from a backup).')) && store.resetAll()}
         >
-          <Icon name="trash" size={16} /> Empty the cabinet
+          <Icon name="trash" size={16} /> {t('Empty the cabinet')}
         </button>
       </section>
     </div>

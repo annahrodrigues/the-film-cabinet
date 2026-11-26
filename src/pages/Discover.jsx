@@ -3,13 +3,18 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorNote, FilmGrid, Loading } from '../components/FilmCard';
 import { useStore } from '../lib/store';
 import { api } from '../lib/tmdb';
-import { COUNTRIES, DECADES, GENRES, todayISO } from '../lib/utils';
+import { countryList, DECADES, GENRES, genreLabel, todayISO } from '../lib/utils';
+import { t } from '../lib/i18n';
 
-const DIRECTORY = {
-  genre: Object.entries(GENRES).sort((a, b) => a[1].localeCompare(b[1])),
-  decade: [['classics', 'Classics (before 1980)'], ...DECADES.map((d) => [String(d), `${d}s`])],
-  country: [...COUNTRIES].sort((a, b) => a[1].localeCompare(b[1])),
-};
+/** Options for the "browse by" lists, in the current language. */
+function directory(by) {
+  if (by === 'genre') return Object.keys(GENRES).map((id) => [id, genreLabel(id)]).sort((a, b) => a[1].localeCompare(b[1]));
+  if (by === 'decade') return [['classics', t('Classics (before 1980)')], ...DECADES.map((d) => [String(d), t('{d}s', { d })])];
+  if (by === 'country') return countryList().sort((a, b) => a[1].localeCompare(b[1]));
+  return null;
+}
+
+const BROWSE_TITLES = { genre: 'Browse by genre', decade: 'Browse by decade', country: 'Browse by country' };
 
 const SORTS = [
   { v: 'popularity.desc', label: 'Most popular' },
@@ -112,18 +117,18 @@ export default function Discover() {
   return (
     <div className="discover">
       <header className="page-head">
-        <p className="kicker">Card catalog</p>
-        <h1 className="page-title">Discover films</h1>
-        <p className="meta">Browse the archive by genre, decade, country and language.</p>
+        <p className="kicker">{t('Card catalog')}</p>
+        <h1 className="page-title">{t('Discover films')}</h1>
+        <p className="meta">{t('Browse the archive by genre, decade, country and language.')}</p>
       </header>
 
-      {by && DIRECTORY[by] && (
+      {by && directory(by) && (
         <section className="directory" aria-labelledby="directory-title">
           <h2 className="section-title" id="directory-title">
-            Browse by {by}
+            {t(BROWSE_TITLES[by])}
           </h2>
           <ul className="directory-list">
-            {DIRECTORY[by].map(([v, label]) => (
+            {directory(by).map(([v, label]) => (
               <li key={v}>
                 <Link to={pickLink(by, v)}>{label}</Link>
               </li>
@@ -134,11 +139,10 @@ export default function Discover() {
 
       <div className="filters">
         <label>
-          <span>Genre</span>
+          <span>{t('Genre')}</span>
           <select value={filters.genre} onChange={(e) => set('genre', e.target.value)}>
-            <option value="">All</option>
-            {Object.entries(GENRES)
-              .sort((a, b) => a[1].localeCompare(b[1]))
+            <option value="">{t('All')}</option>
+            {directory('genre')
               .map(([id, name]) => (
                 <option key={id} value={id}>
                   {name}
@@ -147,22 +151,22 @@ export default function Discover() {
           </select>
         </label>
         <label>
-          <span>Era</span>
+          <span>{t('Era')}</span>
           <select value={filters.decade} onChange={(e) => set('decade', e.target.value)}>
-            <option value="">All</option>
-            <option value="classics">Classics (before 1980)</option>
+            <option value="">{t('All')}</option>
+            <option value="classics">{t('Classics (before 1980)')}</option>
             {DECADES.map((d) => (
               <option key={d} value={d}>
-                {d}s
+                {t('{d}s', { d })}
               </option>
             ))}
           </select>
         </label>
         <label>
-          <span>Country</span>
+          <span>{t('Country')}</span>
           <select value={filters.country} onChange={(e) => set('country', e.target.value)}>
-            <option value="">All</option>
-            {COUNTRIES.map(([code, name]) => (
+            <option value="">{t('All')}</option>
+            {directory('country').map(([code, name]) => (
               <option key={code} value={code}>
                 {name}
               </option>
@@ -170,38 +174,38 @@ export default function Discover() {
           </select>
         </label>
         <label>
-          <span>Original language</span>
+          <span>{t('Original language')}</span>
           <select value={filters.lang} onChange={(e) => set('lang', e.target.value)}>
             {LANGS.map((l) => (
               <option key={l.v} value={l.v}>
-                {l.label}
+                {t(l.label)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          <span>Sort by</span>
+          <span>{t('Sort by')}</span>
           <select value={filters.sort} onChange={(e) => set('sort', e.target.value === 'popularity.desc' ? '' : e.target.value)}>
             {SORTS.map((s) => (
               <option key={s.v} value={s.v}>
-                {s.label}
+                {t(s.label)}
               </option>
             ))}
           </select>
         </label>
         <label className="check">
           <input type="checkbox" checked={hideWatched} onChange={(e) => setHideWatched(e.target.checked)} />
-          <span>Hide films I’ve seen</span>
+          <span>{t('Hide films I’ve seen')}</span>
         </label>
       </div>
 
       {st.error && <ErrorNote error={st.error} />}
-      <FilmGrid films={list} empty={!st.loading && 'No films match these filters.'} />
+      <FilmGrid films={list} empty={!st.loading && t('No films match these filters.')} />
       {st.loading && <Loading />}
       {!st.loading && st.page < st.totalPages && st.list.length > 0 && (
         <div className="center">
           <button type="button" className="btn" onClick={() => load(st.page + 1, false)}>
-            Load more films
+            {t('Load more films')}
           </button>
         </div>
       )}

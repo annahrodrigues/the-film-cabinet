@@ -5,7 +5,8 @@ import Modal from '../components/Modal';
 import StarRating from '../components/StarRating';
 import { useStore } from '../lib/store';
 import { api, hasKey } from '../lib/tmdb';
-import { GENRES, formatRuntime, formatStars, isoFromTs, monthName, shuffle, yearOf } from '../lib/utils';
+import { t, tn } from '../lib/i18n';
+import { GENRES, genreLabel, formatRuntime, formatStars, isoFromTs, monthName, shuffle, yearOf } from '../lib/utils';
 
 const TABS = [
   { k: 'diary', label: 'Diary' },
@@ -15,8 +16,6 @@ const TABS = [
   { k: 'ratings', label: 'Ratings' },
   { k: 'stats', label: 'Stats' },
 ];
-
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 const SORTS = {
   recent: { label: 'Most recent', fn: (key) => (a, b) => (b[key] || 0) - (a[key] || 0) },
@@ -40,25 +39,25 @@ export default function Cabinet() {
   return (
     <div className="cabinet">
       <header className="page-head">
-        <p className="kicker">Personal archive</p>
-        <h1 className="page-title">My cabinet</h1>
+        <p className="kicker">{t('Personal archive')}</p>
+        <h1 className="page-title">{t('My cabinet')}</h1>
         <p className="meta">
-          {watched.length} watched · {watchlist.length} on watchlist · {plural(favorites.length, 'favorite', 'favorites')} ·{' '}
-          {plural(store.diary.length, 'entry', 'entries')}
+          {t('{w} watched · {l} on watchlist', { w: watched.length, l: watchlist.length })} · {tn(favorites.length, '{n} favorite', '{n} favorites')} ·{' '}
+          {tn(store.diary.length, '{n} entry', '{n} entries')}
         </p>
       </header>
 
-      <nav className="subnav" aria-label="Cabinet sections">
-        {TABS.map((t) => (
-          <Link key={t.k} to={t.k === 'diary' ? '/cabinet' : `/cabinet?tab=${t.k}`} aria-current={tab === t.k ? 'page' : undefined}>
-            {t.label}
-            {counts[t.k] != null && <span className="num"> {counts[t.k]}</span>}
+      <nav className="subnav" aria-label={t('Cabinet sections')}>
+        {TABS.map((tb) => (
+          <Link key={tb.k} to={tb.k === 'diary' ? '/cabinet' : `/cabinet?tab=${tb.k}`} aria-current={tab === tb.k ? 'page' : undefined}>
+            {t(tb.label)}
+            {counts[tb.k] != null && <span className="num"> {counts[tb.k]}</span>}
           </Link>
         ))}
       </nav>
 
       {tab === 'diary' && <Diary />}
-      {tab === 'watched' && <SortedGrid films={watched} recentKey="watchedAt" empty="No films marked as watched yet." />}
+      {tab === 'watched' && <SortedGrid films={watched} recentKey="watchedAt" empty={t('No films marked as watched yet.')} />}
       {tab === 'watchlist' && <Watchlist films={watchlist} />}
       {tab === 'favorites' && <Favorites films={favorites} />}
       {tab === 'ratings' && <Ratings films={rated} />}
@@ -75,11 +74,11 @@ function SortedGrid({ films, recentKey, empty, extra }) {
       {films.length > 0 && (
         <div className="grid-toolbar">
           <label>
-            <span className="typed small">Sort</span>
+            <span className="typed small">{t('Sort')}</span>
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
               {Object.entries(SORTS).map(([k, s]) => (
                 <option key={k} value={k}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -145,7 +144,7 @@ function Watchlist({ films }) {
     }
     const yearList = [...years].sort().reverse();
     return {
-      genres: Object.entries(genres).sort((a, b) => GENRES[a[0]].localeCompare(GENRES[b[0]])),
+      genres: Object.entries(genres).sort((a, b) => genreLabel(a[0]).localeCompare(genreLabel(b[0]))),
       decades: [...new Set(yearList.map((y) => `${y.slice(0, 3)}0s`))],
       years: yearList,
       directors: Object.entries(directors).sort((a, b) => b[1].n - a[1].n || a[1].name.localeCompare(b[1].name)),
@@ -169,34 +168,34 @@ function Watchlist({ films }) {
   const clear = () => setSp({ tab: 'watchlist' }, { replace: true });
   const roll = () => setPick(shuffle(filtered.filter((f) => f.id !== pick?.id))[0] || filtered[0]);
 
-  if (!films.length) return <p className="empty">Your watchlist is empty. Use + Watchlist on any film to save it for later.</p>;
+  if (!films.length) return <p className="empty">{t('Your watchlist is empty. Use + Watchlist on any film to save it for later.')}</p>;
 
   return (
     <>
-      <div className="filters" role="group" aria-label="Filter your watchlist">
+      <div className="filters" role="group" aria-label={t('Filter your watchlist')}>
         <label>
-          <span>Genre</span>
+          <span>{t('Genre')}</span>
           <select value={genre} onChange={(e) => setFilter('genre', e.target.value)}>
-            <option value="">All genres</option>
+            <option value="">{t('All genres')}</option>
             {options.genres.map(([g, n]) => (
               <option key={g} value={g}>
-                {GENRES[g]} ({n})
+                {genreLabel(g)} ({n})
               </option>
             ))}
           </select>
         </label>
         <label>
-          <span>Year</span>
+          <span>{t('Year')}</span>
           <select value={year} onChange={(e) => setFilter('year', e.target.value)}>
-            <option value="">All years</option>
-            <optgroup label="Decades">
+            <option value="">{t('All years')}</option>
+            <optgroup label={t('Decades')}>
               {options.decades.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {t('{d}s', { d: d.slice(0, 4) })}
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Years">
+            <optgroup label={t('Years')}>
               {options.years.map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -206,9 +205,9 @@ function Watchlist({ films }) {
           </select>
         </label>
         <label>
-          <span>Director</span>
+          <span>{t('Director')}</span>
           <select value={director} onChange={(e) => setFilter('director', e.target.value)} disabled={!options.directors.length && !director}>
-            <option value="">All directors</option>
+            <option value="">{t('All directors')}</option>
             {options.directors.map(([id, d]) => (
               <option key={id} value={id}>
                 {d.name}
@@ -218,33 +217,33 @@ function Watchlist({ films }) {
           </select>
         </label>
         <p className="filter-note meta" role="status">
-          {active ? `Showing ${filtered.length} of ${films.length}` : `${films.length} ${films.length === 1 ? 'film' : 'films'}`}
+          {active ? t('Showing {n} of {total}', { n: filtered.length, total: films.length }) : tn(films.length, '{n} film', '{n} films')}
           {active && (
             <>
               {' · '}
               <button type="button" className="link-btn inline" onClick={clear}>
-                Clear filters
+                {t('Clear filters')}
               </button>
             </>
           )}
-          {pending > 0 && <span className="block">Looking up directors… {pending} left</span>}
-          {!hasKey() && <span className="block">Add your TMDB key in Settings to filter by director.</span>}
+          {pending > 0 && <span className="block">{t('Looking up directors… {n} left', { n: pending })}</span>}
+          {!hasKey() && <span className="block">{t('Add your TMDB key in Settings to filter by director.')}</span>}
         </p>
       </div>
       <SortedGrid
         films={filtered}
         recentKey="addedAt"
-        empty="No films on your watchlist match these filters."
+        empty={t('No films on your watchlist match these filters.')}
         extra={
           filtered.length > 1 && (
             <button type="button" className="btn" onClick={roll}>
-              Pick tonight’s film
+              {t('Pick tonight’s film')}
             </button>
           )
         }
       />
       {pick && (
-        <Modal title="Tonight’s feature is…" onClose={() => setPick(null)} className="pick-modal">
+        <Modal title={t('Tonight’s feature is…')} onClose={() => setPick(null)} className="pick-modal">
           <div className="pick">
             <Link to={`/film/${pick.id}`} onClick={() => setPick(null)}>
               <Poster path={pick.poster_path} title={pick.title} size="w342" />
@@ -253,10 +252,10 @@ function Watchlist({ films }) {
             <p className="typed">{yearOf(pick.release_date)}</p>
             <div className="modal-actions">
               <button type="button" className="btn" onClick={roll}>
-                Pick another
+                {t('Pick another')}
               </button>
               <Link className="btn primary" to={`/film/${pick.id}`} onClick={() => setPick(null)}>
-                Open the film
+                {t('Open the film')}
               </Link>
             </div>
           </div>
@@ -288,8 +287,8 @@ function PeopleSection({ title, people, first }) {
                 <Link to={`/person/${p.id}`}>{p.name}</Link>
               </h3>
               <p className="meta">
-                {DEPT[p.known_for_department] || p.known_for_department || 'Person'}
-                {seen > 0 && ` · ${seen} ${seen === 1 ? 'film' : 'films'} watched`}
+                {t(DEPT[p.known_for_department] || p.known_for_department || 'Person')}
+                {seen > 0 && ` · ${tn(seen, '{n} film watched', '{n} films watched')}`}
               </p>
             </article>
           );
@@ -306,21 +305,21 @@ function Favorites({ films }) {
   const others = list.filter((p) => p.known_for_department !== 'Directing');
   return (
     <>
-      {directors.length > 0 && <PeopleSection title="Directors" people={directors} first />}
-      {others.length > 0 && <PeopleSection title="People" people={others} first={!directors.length} />}
-      <section className={list.length ? 'section' : ''} aria-label="Favorite films">
-        {list.length > 0 && <h2 className="section-title section-gap">Films</h2>}
-        <SortedGrid films={films} recentKey="updatedAt" empty="No favorite films yet — use ♡ Favorite on a film page." />
+      {directors.length > 0 && <PeopleSection title={t('Directors')} people={directors} first />}
+      {others.length > 0 && <PeopleSection title={t('People')} people={others} first={!directors.length} />}
+      <section className={list.length ? 'section' : ''} aria-label={t('Favorite films')}>
+        {list.length > 0 && <h2 className="section-title section-gap">{t('Films')}</h2>}
+        <SortedGrid films={films} recentKey="updatedAt" empty={t('No favorite films yet — use ♡ Favorite on a film page.')} />
       </section>
       {!directors.length && (
-        <p className="hint meta">Tip: open a director’s page and use ♡ Favorite director to keep them here.</p>
+        <p className="hint meta">{t('Tip: open a director’s page and use ♡ Favorite director to keep them here.')}</p>
       )}
     </>
   );
 }
 
 function Ratings({ films }) {
-  if (!films.length) return <p className="empty">You haven’t rated any films yet.</p>;
+  if (!films.length) return <p className="empty">{t('You haven’t rated any films yet.')}</p>;
   const groups = {};
   for (const f of films) (groups[f.rating] ||= []).push(f);
   return Object.keys(groups)
@@ -347,7 +346,7 @@ function Diary() {
   if (!diary.length)
     return (
       <p className="empty">
-        The diary is blank. Open a film and click <strong>Log to diary</strong>.
+        {t('The diary is blank. Open a film and click “Log to diary”.')}
       </p>
     );
 
@@ -363,9 +362,9 @@ function Diary() {
       {years.length > 1 && (
         <div className="grid-toolbar">
           <label>
-            <span className="typed small">Year</span>
+            <span className="typed small">{t('Year')}</span>
             <select value={year} onChange={(e) => setYear(e.target.value)}>
-              <option value="">All</option>
+              <option value="">{t('All')}</option>
               {years.map((y) => (
                 <option key={y}>{y}</option>
               ))}
@@ -398,9 +397,9 @@ function Diary() {
                     </div>
                     <div className="diary-marks">
                       {e.rating != null && <span className="card-stars">{formatStars(e.rating)}</span>}
-                      {f.favorite && <span>♥ Favorite</span>}
-                      {e.rewatch && <span>Rewatch</span>}
-                      {e.review && <span>Review</span>}
+                      {f.favorite && <span>{t('♥ Favorite')}</span>}
+                      {e.rewatch && <span>{t('Rewatch')}</span>}
+                      {e.review && <span>{t('Review')}</span>}
                     </div>
                   </li>
                 );
@@ -433,7 +432,7 @@ function Bars({ data, max, format = (v) => v }) {
 function Stats() {
   const { films, diary } = useStore();
   const watched = Object.values(films).filter((f) => f.watched);
-  if (!watched.length) return <p className="empty">Stats show up after your first watched films.</p>;
+  if (!watched.length) return <p className="empty">{t('Stats show up after your first watched films.')}</p>;
 
   const thisYear = String(new Date().getFullYear());
   const yearViews = diary.filter((e) => e.date.startsWith(thisYear)).length;
@@ -449,7 +448,7 @@ function Stats() {
   const genres = Object.entries(genreCount)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 8)
-    .map(([g, v]) => ({ k: g, label: GENRES[g], v }));
+    .map(([g, v]) => ({ k: g, label: genreLabel(g), v }));
 
   const decadeCount = {};
   for (const f of watched) {
@@ -458,7 +457,7 @@ function Stats() {
   }
   const decades = Object.entries(decadeCount)
     .sort((a, b) => a[0] - b[0])
-    .map(([d, v]) => ({ k: d, label: `${d}s`, v }));
+    .map(([d, v]) => ({ k: d, label: t('{d}s', { d }), v }));
 
   const perYear = {};
   for (const e of diary) perYear[e.date.slice(0, 4)] = (perYear[e.date.slice(0, 4)] || 0) + 1;
@@ -477,49 +476,49 @@ function Stats() {
       <div className="stat-cards">
         <div className="stat">
           <span className="stat-num">{watched.length}</span>
-          <span className="typed small">{watched.length === 1 ? 'film' : 'films'} watched</span>
+          <span className="typed small">{tn(watched.length, 'film watched', 'films watched')}</span>
         </div>
         <div className="stat">
           <span className="stat-num">{yearViews}</span>
-          <span className="typed small">screenings in {thisYear}</span>
+          <span className="typed small">{t('screenings in {year}', { year: thisYear })}</span>
         </div>
         <div className="stat">
           <span className="stat-num">{Math.round(minutes / 60)}</span>
-          <span className="typed small">hours on screen{withRuntime < watched.length ? '*' : ''}</span>
+          <span className="typed small">{t('hours on screen')}{withRuntime < watched.length ? '*' : ''}</span>
         </div>
         <div className="stat">
           <span className="stat-num">{avg ? avg.toFixed(1) : '–'}</span>
-          <span className="typed small">average rating</span>
+          <span className="typed small">{t('average rating')}</span>
         </div>
       </div>
       {withRuntime < watched.length && (
         <p className="meta">
-          * Runtime known for {withRuntime} of {watched.length} films (open a film’s page to fill it in). Total: {formatRuntime(minutes)}.
+          {t('* Runtime known for {n} of {total} films (open a film’s page to fill it in). Total: {time}.', { n: withRuntime, total: watched.length, time: formatRuntime(minutes) })}
         </p>
       )}
 
       <div className="stat-panels">
         {rated.length > 0 && (
           <section className="panel">
-            <h3 className="panel-title">Rating distribution</h3>
+            <h3 className="panel-title">{t('Rating distribution')}</h3>
             <Bars data={hist} />
           </section>
         )}
         {genres.length > 0 && (
           <section className="panel">
-            <h3 className="panel-title">Top genres</h3>
+            <h3 className="panel-title">{t('Top genres')}</h3>
             <Bars data={genres} />
           </section>
         )}
         {decades.length > 0 && (
           <section className="panel">
-            <h3 className="panel-title">By release decade</h3>
+            <h3 className="panel-title">{t('By release decade')}</h3>
             <Bars data={decades} />
           </section>
         )}
         {years.length > 0 && (
           <section className="panel">
-            <h3 className="panel-title">Screenings per year</h3>
+            <h3 className="panel-title">{t('Screenings per year')}</h3>
             <Bars data={years} />
           </section>
         )}

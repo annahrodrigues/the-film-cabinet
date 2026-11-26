@@ -1,4 +1,5 @@
 // General utilities
+import { getLang, locale } from './i18n';
 
 export const GENRES = {
   28: 'Action',
@@ -21,6 +22,31 @@ export const GENRES = {
   10752: 'War',
   37: 'Western',
 };
+
+const GENRES_PT = {
+  28: 'Ação',
+  12: 'Aventura',
+  16: 'Animação',
+  35: 'Comédia',
+  80: 'Crime',
+  99: 'Documentário',
+  18: 'Drama',
+  10751: 'Família',
+  14: 'Fantasia',
+  36: 'História',
+  27: 'Terror',
+  10402: 'Música',
+  9648: 'Mistério',
+  10749: 'Romance',
+  878: 'Ficção científica',
+  10770: 'Filme para TV',
+  53: 'Suspense',
+  10752: 'Guerra',
+  37: 'Faroeste',
+};
+
+/** Genre name in the current language. */
+export const genreLabel = (id) => (getLang() === 'pt' ? GENRES_PT[id] : GENRES[id]) || '';
 
 export const DECADES = [2020, 2010, 2000, 1990, 1980, 1970, 1960, 1950, 1940, 1930, 1920, 1910];
 
@@ -60,22 +86,30 @@ export const uid = () =>
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_PT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MONTHS_PT_SHORT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
 export function formatDate(iso, { short = false } = {}) {
   if (!iso) return '';
   const [y, m, d] = iso.split('-').map(Number);
   if (!m) return String(y);
+  if (getLang() === 'pt') {
+    const mm = short ? MONTHS_PT_SHORT[m - 1] : MONTHS_PT[m - 1];
+    if (!d) return `${mm} de ${y}`;
+    return short ? `${d} ${mm} ${y}` : `${d} de ${mm} de ${y}`;
+  }
   const mm = short ? MONTHS_SHORT[m - 1] : MONTHS[m - 1];
   return d ? `${mm} ${d}, ${y}` : `${mm} ${y}`;
 }
 
-export const monthName = (m) => MONTHS[m - 1];
+export const monthName = (m) => (getLang() === 'pt' ? MONTHS_PT[m - 1] : MONTHS[m - 1]);
 
 export function formatRuntime(min) {
   if (!min) return '';
   const h = Math.floor(min / 60);
   const m = min % 60;
-  return h ? `${h}h${m ? ` ${m}m` : ''}` : `${m}m`;
+  const u = getLang() === 'pt' ? 'min' : 'm';
+  return h ? `${h}h${m ? ` ${m}${u}` : ''}` : `${m}${u}`;
 }
 
 export function formatStars(r) {
@@ -83,7 +117,7 @@ export function formatStars(r) {
   return '★'.repeat(Math.floor(r)) + (r % 1 ? '½' : '');
 }
 
-export const formatNumber = (n) => new Intl.NumberFormat('en-US').format(n);
+export const formatNumber = (n) => new Intl.NumberFormat(locale()).format(n);
 
 export function shuffle(arr) {
   const a = [...arr];
@@ -107,29 +141,32 @@ export function downloadFile(name, content, type = 'application/json') {
 }
 
 export const COUNTRIES = [
-  ['US', 'United States'],
-  ['GB', 'United Kingdom'],
-  ['FR', 'France'],
-  ['IT', 'Italy'],
-  ['DE', 'Germany'],
-  ['ES', 'Spain'],
-  ['SE', 'Sweden'],
-  ['DK', 'Denmark'],
-  ['PL', 'Poland'],
-  ['RU', 'Russia'],
-  ['JP', 'Japan'],
-  ['KR', 'South Korea'],
-  ['HK', 'Hong Kong'],
-  ['CN', 'China'],
-  ['TW', 'Taiwan'],
-  ['IN', 'India'],
-  ['IR', 'Iran'],
-  ['BR', 'Brazil'],
-  ['AR', 'Argentina'],
-  ['MX', 'Mexico'],
-  ['CA', 'Canada'],
-  ['AU', 'Australia'],
+  ['US', 'United States', 'Estados Unidos'],
+  ['GB', 'United Kingdom', 'Reino Unido'],
+  ['FR', 'France', 'França'],
+  ['IT', 'Italy', 'Itália'],
+  ['DE', 'Germany', 'Alemanha'],
+  ['ES', 'Spain', 'Espanha'],
+  ['SE', 'Sweden', 'Suécia'],
+  ['DK', 'Denmark', 'Dinamarca'],
+  ['PL', 'Poland', 'Polônia'],
+  ['RU', 'Russia', 'Rússia'],
+  ['JP', 'Japan', 'Japão'],
+  ['KR', 'South Korea', 'Coreia do Sul'],
+  ['HK', 'Hong Kong', 'Hong Kong'],
+  ['CN', 'China', 'China'],
+  ['TW', 'Taiwan', 'Taiwan'],
+  ['IN', 'India', 'Índia'],
+  ['IR', 'Iran', 'Irã'],
+  ['BR', 'Brazil', 'Brasil'],
+  ['AR', 'Argentina', 'Argentina'],
+  ['MX', 'Mexico', 'México'],
+  ['CA', 'Canada', 'Canadá'],
+  ['AU', 'Australia', 'Austrália'],
 ];
 
+/** Countries as [code, name] in the current language. */
+export const countryList = () => COUNTRIES.map(([c, en, pt]) => [c, getLang() === 'pt' ? pt : en]);
+
 /** First genre name of a TMDB list item or detail. */
-export const genreName = (m) => GENRES[m.genre_ids?.[0]] || m.genres?.[0]?.name || '';
+export const genreName = (m) => genreLabel(m.genre_ids?.[0]) || m.genres?.[0]?.name || '';

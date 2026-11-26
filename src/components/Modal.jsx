@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon';
+import { t } from '../lib/i18n';
 
 export default function Modal({ title, onClose, children, className = '' }) {
   const ref = useRef(null);
@@ -21,7 +22,7 @@ export default function Modal({ title, onClose, children, className = '' }) {
       <div className={`modal ${className}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
         <header className="modal-head">
           <h3>{title}</h3>
-          <button className="icon-btn" onClick={onClose} aria-label="Close">
+          <button className="icon-btn" onClick={onClose} aria-label={t('Close')}>
             <Icon name="x" />
           </button>
         </header>

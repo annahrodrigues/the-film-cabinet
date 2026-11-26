@@ -1,6 +1,7 @@
-import { Component, useEffect, useState } from 'react';
+import { Component, Fragment, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSync } from '../lib/sync';
+import { LanguageSwitch, t, useLang } from '../lib/i18n';
 import { CabinetPanel, ExplorePanel, ThemeSwitch } from './Panels';
 
 class ErrorBoundary extends Component {
@@ -15,7 +16,7 @@ class ErrorBoundary extends Component {
     if (this.state.error)
       return (
         <p className="error-note" role="alert">
-          The projector jammed on this screen: {this.state.error.message}. Try going back or reloading the page.
+          {t('The projector jammed on this screen: {msg}. Try going back or reloading the page.', { msg: t(this.state.error.message) })}
         </p>
       );
     return this.props.children;
@@ -36,6 +37,7 @@ export default function Layout() {
   const [q, setQ] = useState('');
   const isHome = loc.pathname === '/';
   const sync = useSync();
+  const { lang } = useLang();
 
   useEffect(() => {
     if (loc.pathname === '/search') setQ(sp.get('q') || '');
@@ -54,7 +56,7 @@ export default function Layout() {
   return (
     <div className="canvas">
       <a href="#main" className="skip-link">
-        Skip to content
+        {t('Skip to content')}
       </a>
       <div className="portal">
         <header className="masthead">
@@ -64,21 +66,21 @@ export default function Layout() {
             </Link>
             <form className="search" onSubmit={submit} role="search">
               <label htmlFor="search-q" className="sr-only">
-                Search films
+                {t('Search films')}
               </label>
-              <input id="search-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search films" />
+              <input id="search-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search films')} />
               <button className="btn primary" type="submit">
-                Search
+                {t('Search')}
               </button>
             </form>
           </div>
           <div className="tabs-row">
-          <nav className="folder-tabs" aria-label="Lists">
-            {TABS.map((t) => {
-              const active = t.match(loc.pathname, sp.get('tab'));
+          <nav className="folder-tabs" aria-label={t('Lists')}>
+            {TABS.map((tab) => {
+              const active = tab.match(loc.pathname, sp.get('tab'));
               return (
-                <Link key={t.label} to={t.to} className={`folder-tab ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}>
-                  {t.label}
+                <Link key={tab.label} to={tab.to} className={`folder-tab ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}>
+                  {t(tab.label)}
                 </Link>
               );
             })}
@@ -87,16 +89,16 @@ export default function Layout() {
             <Link to="/account" className="account-link" aria-current={loc.pathname === '/account' ? 'page' : undefined}>
               {sync.account ? (
                 <>
-                  <span className="sr-only">Account: </span>
+                  <span className="sr-only">{t('Account:')} </span>
                   {sync.account.username}
                   {sync.status.state === 'offline' || sync.status.state === 'error'
-                    ? ' · not synced'
+                    ? ` · ${t('not synced')}`
                     : sync.status.state === 'syncing' || sync.account.dirty
-                      ? ' · saving…'
+                      ? ` · ${t('saving…')}`
                       : ''}
                 </>
               ) : (
-                'Sign in'
+                t('Sign in')
               )}
             </Link>
           )}
@@ -106,10 +108,12 @@ export default function Layout() {
         <div className="portal-body">
           <main className="main" id="main" tabIndex={-1}>
             <ErrorBoundary resetKey={loc.pathname + loc.search}>
-              <Outlet />
+              <Fragment key={lang}>
+                <Outlet />
+              </Fragment>
             </ErrorBoundary>
           </main>
-          <aside className="sidebar" aria-label="My cabinet and explore">
+          <aside className="sidebar" aria-label={t('My cabinet and explore')}>
             <CabinetPanel />
             {/* On phones the home page shows its own Explore box right after the featured film */}
             <ExplorePanel className={isHome ? 'hide-mobile' : ''} id="explore-side" />
@@ -118,15 +122,16 @@ export default function Layout() {
 
         <footer className="footer">
           <p className="meta">
-            Your records are kept in this browser. Make backups in <Link to="/settings">Settings</Link>.
+            {t('Your records are kept in this browser. Make backups in')} <Link to="/settings">{t('Settings')}</Link>.
           </p>
           <ThemeSwitch />
+          <LanguageSwitch />
           <p className="meta tmdb-credit">
-            Film data and images from{' '}
+            {t('Film data and images from')}{' '}
             <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">
               TMDB
             </a>
-            . This product uses the TMDB API but is not endorsed or certified by TMDB.
+            . {t('This product uses the TMDB API but is not endorsed or certified by TMDB.')}
           </p>
         </footer>
       </div>

@@ -5,6 +5,7 @@ const BASE = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p/';
 
 let apiKey = '';
+let language = 'en-US';
 const cache = new Map();
 
 export function configureTmdb(key) {
@@ -16,6 +17,14 @@ export function configureTmdb(key) {
 }
 
 export const hasKey = () => !!apiKey;
+
+export function setTmdbLanguage(l) {
+  if (l !== language) {
+    language = l;
+    cache.clear();
+  }
+}
+export const tmdbLanguage = () => language;
 
 export const img = (path, size = 'w342') => (path ? `${IMG}${size}${path}` : null);
 
@@ -30,7 +39,7 @@ export async function tmdb(path, params = {}, { key } = {}) {
   if (!k) throw new TmdbError('TMDB key not set.');
   const bearer = k.length > 40;
   const url = new URL(BASE + path);
-  const p = { language: 'en-US', ...params };
+  const p = { language, ...params };
   if (!bearer) p.api_key = k;
   for (const [a, b] of Object.entries(p)) {
     if (b !== undefined && b !== null && b !== '') url.searchParams.set(a, b);
@@ -74,9 +83,11 @@ export const api = {
   movie: (id) =>
     tmdb(`/movie/${id}`, {
       append_to_response: 'credits,videos,recommendations,watch/providers,release_dates',
-      include_video_language: 'en,null',
+      include_video_language: language.startsWith('pt') ? 'pt,en,null' : 'en,null',
     }),
   movieCredits: (id) => tmdb(`/movie/${id}`, { append_to_response: 'credits' }),
+  movieEn: (id) => tmdb(`/movie/${id}`, { language: 'en-US' }),
+  personEn: (id) => tmdb(`/person/${id}`, { language: 'en-US' }),
   recommendations: (id) => tmdb(`/movie/${id}/recommendations`),
   person: (id) => tmdb(`/person/${id}`, { append_to_response: 'movie_credits' }),
   validate: (key) => tmdb('/configuration', {}, { key }),

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t, tn } from '../lib/i18n';
 
 /** Rating from 0.5 to 5 stars. Clicking the current value clears it. */
 export default function StarRating({ value, onChange, size = 30, readOnly = false }) {
@@ -10,7 +11,7 @@ export default function StarRating({ value, onChange, size = 30, readOnly = fals
       style={{ '--s': `${size}px` }}
       onMouseLeave={() => setHover(null)}
       role={readOnly ? 'img' : 'group'}
-      aria-label={value ? `${value} out of 5 stars` : 'No rating'}
+      aria-label={value ? t('{n} out of 5 stars', { n: value }) : t('No rating')}
     >
       {[1, 2, 3, 4, 5].map((i) => {
         const fill = shown >= i ? 100 : shown >= i - 0.5 ? 50 : 0;
@@ -25,7 +26,7 @@ export default function StarRating({ value, onChange, size = 30, readOnly = fals
                 <button
                   type="button"
                   className="half l"
-                  aria-label={`${i - 0.5} stars`}
+                  aria-label={t('{n} stars', { n: i - 0.5 })}
                   onMouseEnter={() => setHover(i - 0.5)}
                   onFocus={() => setHover(i - 0.5)}
                   onBlur={() => setHover(null)}
@@ -34,7 +35,7 @@ export default function StarRating({ value, onChange, size = 30, readOnly = fals
                 <button
                   type="button"
                   className="half r"
-                  aria-label={`${i} star${i > 1 ? 's' : ''}`}
+                  aria-label={tn(i, '{n} star', '{n} stars')}
                   onMouseEnter={() => setHover(i)}
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}

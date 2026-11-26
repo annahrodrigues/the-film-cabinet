@@ -4,6 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SYNC_URL } from '../config';
 import { useStore } from './store';
+import { locale, t } from './i18n';
 
 const KEY = 'the-film-cabinet:account';
 const PUSH_DELAY = 2000;
@@ -59,10 +60,10 @@ async function call(path, { method = 'GET', token, body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new SyncError('Can’t reach the sync server. Check your connection.', 0);
+    throw new SyncError(t('Can’t reach the sync server. Check your connection.'), 0);
   }
   const j = r.status === 204 ? null : await r.json().catch(() => null);
-  if (!r.ok && r.status !== 409) throw new SyncError(j?.error || `Sync error ${r.status}.`, r.status);
+  if (!r.ok && r.status !== 409) throw new SyncError(j?.error ? t(j.error) : t('Sync error {n}.', { n: r.status }), r.status);
   return { status: r.status, body: j };
 }
 
@@ -112,7 +113,7 @@ export function SyncProvider({ children }) {
       if (e.status === 401) {
         // session ended: keep everything in this browser, just sign out
         setAcc(null);
-        setStatus({ state: 'error', message: 'Your session ended. Sign in again to keep syncing.' });
+        setStatus({ state: 'error', message: t('Your session ended. Sign in again to keep syncing.') });
       } else setStatus({ state: e.status === 0 ? 'offline' : 'error', message: e.message });
     },
     [setAcc],
@@ -258,7 +259,7 @@ export function SyncProvider({ children }) {
       const a = accRef.current;
       if (!a) return;
       if (dirty.current) await push();
-      if (dirty.current && !window.confirm('Some recent changes haven’t reached your account yet. Sign out anyway?')) return;
+      if (dirty.current && !window.confirm(t('Some recent changes haven’t reached your account yet. Sign out anyway?'))) return;
       try {
         await call('/logout', { method: 'POST', token: a.token });
       } catch {
@@ -311,13 +312,15 @@ export function useSync() {
 }
 
 export function syncLabel(account, status) {
-  if (status.state === 'syncing') return 'Saving to your account…';
-  if (status.state === 'offline') return 'Offline — changes will sync when you’re back.';
-  if (status.state === 'error') return status.message;
-  if (account?.dirty) return 'Changes waiting to sync.';
+  if (status.state === 'syncing') return t('Saving to your account…');
+  if (status.state === 'offline') return t('Offline — changes will sync when you’re back.');
+  if (status.state === 'error') return t(status.message);
+  if (account?.dirty) return t('Changes waiting to sync.');
   if (account?.syncedAt) {
     const mins = Math.round((Date.now() - account.syncedAt) / 60000);
-    return `Synced ${mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago` : new Date(account.syncedAt).toLocaleString('en-US')}.`;
+    if (mins < 1) return t('Synced just now.');
+    if (mins < 60) return t('Synced {n} min ago.', { n: mins });
+    return t('Synced {when}.', { when: new Date(account.syncedAt).toLocaleString(locale()) });
   }
-  return 'Synced.';
+  return t('Synced.');
 }

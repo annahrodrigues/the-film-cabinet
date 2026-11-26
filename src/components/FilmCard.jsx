@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store';
 import { img } from '../lib/tmdb';
 import { formatStars, genreName, yearOf } from '../lib/utils';
+import { t } from '../lib/i18n';
 
 export function Poster({ path, title, size = 'w342', className = '' }) {
   const src = img(path, size);
@@ -25,10 +26,10 @@ export function StatusLabels({ id }) {
   const s = useStore().films[id];
   if (!s) return null;
   const parts = [];
-  if (s.watched) parts.push(<span key="w" className="status-positive">Watched</span>);
-  else if (s.watchlist) parts.push(<span key="l" className="status-positive">On your list</span>);
-  if (s.rating != null) parts.push(<span key="r" className="stars-text" aria-label={`${s.rating} stars`}>{formatStars(s.rating)}</span>);
-  if (s.favorite) parts.push(<span key="f">♥ Favorite</span>);
+  if (s.watched) parts.push(<span key="w" className="status-positive">{t('✓ Watched')}</span>);
+  else if (s.watchlist) parts.push(<span key="l" className="status-positive">{t('On your list')}</span>);
+  if (s.rating != null) parts.push(<span key="r" className="stars-text" aria-label={t('{n} stars', { n: s.rating })}>{formatStars(s.rating)}</span>);
+  if (s.favorite) parts.push(<span key="f">{t('♥ Favorite')}</span>);
   if (!parts.length) return null;
   return <p className="status-line">{parts.flatMap((p, i) => (i ? [<span key={`d${i}`} aria-hidden="true"> · </span>, p] : [p]))}</p>;
 }
@@ -40,18 +41,18 @@ export function WatchlistButton({ film, variant = 'primary', className = '' }) {
   if (s?.watched)
     return (
       <span className={`btn saved static ${className}`} role="status">
-        ✓ Watched
+        {t('✓ Watched')}
       </span>
     );
   if (s?.watchlist)
     return (
-      <button type="button" className={`btn saved ${className}`} aria-pressed="true" title="Remove from watchlist" onClick={() => store.toggleWatchlist(film)}>
-        On your list
+      <button type="button" className={`btn saved ${className}`} aria-pressed="true" title={t('Remove from watchlist')} onClick={() => store.toggleWatchlist(film)}>
+        {t('On your list')}
       </button>
     );
   return (
     <button type="button" className={`btn ${variant === 'primary' ? 'primary' : ''} ${className}`} aria-pressed="false" onClick={() => store.toggleWatchlist(film)}>
-      + Watchlist
+      {t('+ Watchlist')}
     </button>
   );
 }
@@ -115,7 +116,7 @@ export function FilmSection({ title, subtitle, films, loading, error, more, empt
       ) : loading && !films?.length ? (
         <Loading />
       ) : (
-        <FilmGrid films={films?.slice(0, limit)} empty={empty || 'Nothing here yet.'} />
+        <FilmGrid films={films?.slice(0, limit)} empty={empty || t('Nothing here yet.')} />
       )}
     </section>
   );
@@ -128,7 +129,7 @@ export function SectionTitle({ title, subtitle, more }) {
         <h2 className="section-title">{title}</h2>
         {subtitle && <p className="meta">{subtitle}</p>}
       </div>
-      {more && <Link to={more}>See more</Link>}
+      {more && <Link to={more}>{t('See more')}</Link>}
     </header>
   );
 }
@@ -136,15 +137,15 @@ export function SectionTitle({ title, subtitle, more }) {
 export function ErrorNote({ error }) {
   return (
     <p className="error-note" role="alert">
-      {error?.message || 'Something went wrong.'}
+      {error?.message ? t(error.message) : t('Something went wrong.')}
     </p>
   );
 }
 
-export function Loading({ label = 'Loading…' }) {
+export function Loading({ label }) {
   return (
     <p className="loading" role="status">
-      {label}
+      {label ?? t('Loading…')}
     </p>
   );
 }

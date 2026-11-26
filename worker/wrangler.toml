@@ -11,4 +11,4 @@ MAX_USERS = "5"
 [[d1_databases]]
 binding = "DB"
 database_name = "the-film-cabinet"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "ed133084-8c63-4003-a435-4285aea1804a"

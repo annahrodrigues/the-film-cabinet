@@ -8,6 +8,7 @@ import StarRating from '../components/StarRating';
 import { useStore } from '../lib/store';
 import { api, img, useAsync } from '../lib/tmdb';
 import { formatDate, formatNumber, formatRuntime, pickMeta, yearOf } from '../lib/utils';
+import { getLang, t } from '../lib/i18n';
 
 const CREW_ROLES = [
   { label: 'Director', match: (c) => c.job === 'Director' },
@@ -28,6 +29,8 @@ export default function Film() {
   const { id } = useParams();
   const store = useStore();
   const { data, loading, error } = useAsync(() => api.movie(id), [id]);
+  // Portuguese synopses are sometimes missing on TMDB: fall back to English
+  const fallback = useAsync(() => (data && !data.overview && getLang() === 'pt' ? api.movieEn(id) : null), [data]);
   const [logging, setLogging] = useState(null); // null | 'new' | entry
   const [trailer, setTrailer] = useState(false);
   const [castAll, setCastAll] = useState(false);
@@ -52,7 +55,7 @@ export default function Film() {
   );
   const videos = data.videos?.results || [];
   const video =
-    videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.iso_639_1 === 'en') ||
+    videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer' && v.iso_639_1 === (getLang() === 'pt' ? 'pt' : 'en')) ||
     videos.find((v) => v.site === 'YouTube' && v.type === 'Trailer') ||
     videos.find((v) => v.site === 'YouTube');
   const br = data['watch/providers']?.results?.BR;
@@ -70,7 +73,7 @@ export default function Film() {
       <section className="film-hero" aria-labelledby="film-title">
         <Poster path={data.poster_path} title={data.title} size="w500" className="film-poster" />
         <div className="film-info">
-          <p className="kicker">Film</p>
+          <p className="kicker">{t('Film')}</p>
           <h1 className="page-title" id="film-title">
             {data.title}
           </h1>
@@ -78,15 +81,15 @@ export default function Film() {
           <p className="meta strong">{facts}</p>
           {directors.length > 0 && (
             <p className="directed">
-              Directed by{' '}
+              {t('Directed by')}{' '}
               {directors.map((d, i) => (
                 <span key={d.id}>
                   {i > 0 && ', '}
                   <Link to={`/person/${d.id}`}>{d.name}</Link>
                   {store.people[d.id] && (
-                    <span className="fav-mark" title="One of your favorite directors">
+                    <span className="fav-mark" title={t('One of your favorite directors')}>
                       {' '}
-                      ♥<span className="sr-only"> favorite director</span>
+                      ♥<span className="sr-only"> {t('favorite director')}</span>
                     </span>
                   )}
                 </span>
@@ -94,59 +97,59 @@ export default function Film() {
             </p>
           )}
           {data.tagline && <p className="tagline">“{data.tagline}”</p>}
-          {data.overview && <p className="overview">{data.overview}</p>}
+          {(data.overview || fallback.data?.overview) && <p className="overview">{data.overview || fallback.data.overview}</p>}
 
           <div className="actions">
             {!saved?.watched && <WatchlistButton film={meta} />}
             <button type="button" className={`btn ${saved?.watched ? 'saved' : ''}`} aria-pressed={!!saved?.watched} onClick={() => store.toggleWatched(meta)}>
-              {saved?.watched ? '✓ Watched' : 'Mark as watched'}
+              {saved?.watched ? t('✓ Watched') : t('Mark as watched')}
             </button>
             <button type="button" className={`btn ${saved?.favorite ? 'saved' : ''}`} aria-pressed={!!saved?.favorite} onClick={() => store.toggleFavorite(meta)}>
-              {saved?.favorite ? '♥ Favorite' : '♡ Favorite'}
+              {saved?.favorite ? t('♥ Favorite') : t('♡ Favorite')}
             </button>
           </div>
 
           <div className="rating-row">
-            <span className="label">{saved?.rating != null ? 'Your rating' : 'Rate it'}</span>
+            <span className="label">{saved?.rating != null ? t('Your rating') : t('Rate it')}</span>
             <StarRating value={saved?.rating ?? null} onChange={(r) => store.setRating(meta, r)} size={30} />
           </div>
 
           <div className="actions">
             <button type="button" className="btn" onClick={() => setLogging('new')}>
-              Log to diary
+              {t('Log to diary')}
             </button>
             {video && (
               <button type="button" className="btn" onClick={() => setTrailer(true)}>
-                Watch trailer
+                {t('Watch trailer')}
               </button>
             )}
           </div>
 
           <p className="meta">
-            TMDB average {data.vote_average ? data.vote_average.toFixed(1) : '–'} · {formatNumber(data.vote_count || 0)} votes
+            {t('TMDB average {avg} · {votes} votes', { avg: data.vote_average ? data.vote_average.toFixed(1) : '–', votes: formatNumber(data.vote_count || 0) })}
           </p>
         </div>
       </section>
 
       {entries.length > 0 && (
         <section className="section">
-          <h2 className="section-title">Your diary for this film</h2>
+          <h2 className="section-title">{t('Your diary for this film')}</h2>
           <ul className="entry-list">
             {entries.map((e) => (
               <li className="entry" key={e.id}>
                 <div className="entry-head">
                   <span className="strong">{formatDate(e.date)}</span>
                   {e.rating != null && <StarRating value={e.rating} readOnly size={16} />}
-                  {e.rewatch && <span className="meta">Rewatch</span>}
+                  {e.rewatch && <span className="meta">{t('Rewatch')}</span>}
                   <span className="spacer" />
-                  <button type="button" className="icon-btn" aria-label={`Edit entry from ${formatDate(e.date)}`} onClick={() => setLogging(e)}>
+                  <button type="button" className="icon-btn" aria-label={t('Edit entry from {date}', { date: formatDate(e.date) })} onClick={() => setLogging(e)}>
                     <Icon name="edit" size={18} />
                   </button>
                   <button
                     type="button"
                     className="icon-btn"
-                    aria-label={`Delete entry from ${formatDate(e.date)}`}
-                    onClick={() => window.confirm('Delete this diary entry?') && store.deleteEntry(e.id)}
+                    aria-label={t('Delete entry from {date}', { date: formatDate(e.date) })}
+                    onClick={() => window.confirm(t('Delete this diary entry?')) && store.deleteEntry(e.id)}
                   >
                     <Icon name="trash" size={18} />
                   </button>
@@ -160,7 +163,7 @@ export default function Film() {
 
       {cast.length > 0 && (
         <section className="section">
-          <h2 className="section-title">Cast</h2>
+          <h2 className="section-title">{t('Cast')}</h2>
           <div className="cast">
             {(castAll ? cast : cast.slice(0, 12)).map((c) => (
               <div key={c.credit_id} className="cast-item">
@@ -172,7 +175,7 @@ export default function Film() {
           </div>
           {cast.length > 12 && (
             <button type="button" className="btn more-btn" onClick={() => setCastAll((v) => !v)}>
-              {castAll ? 'Show less' : `Full cast (${cast.length})`}
+              {castAll ? t('Show less') : t('Full cast ({n})', { n: cast.length })}
             </button>
           )}
         </section>
@@ -180,11 +183,11 @@ export default function Film() {
 
       {crew.length > 0 && (
         <section className="section">
-          <h2 className="section-title">Crew</h2>
+          <h2 className="section-title">{t('Crew')}</h2>
           <dl className="crew">
             {crew.map((r) => (
               <div key={r.label}>
-                <dt>{r.label}</dt>
+                <dt>{t(r.label)}</dt>
                 <dd>
                   {r.people.map((p, i) => (
                     <span key={p.id}>
@@ -201,7 +204,7 @@ export default function Film() {
 
       {br && (br.flatrate || br.rent || br.buy) && (
         <section className="section">
-          <h2 className="section-title">Where to watch</h2>
+          <h2 className="section-title">{t('Where to watch')}</h2>
           {[
             ['flatrate', 'Streaming'],
             ['rent', 'Rent'],
@@ -209,7 +212,7 @@ export default function Film() {
           ].map(([k, label]) =>
             br[k]?.length ? (
               <div className="prov-group" key={k}>
-                <span className="label">{label}</span>
+                <span className="label">{t(label)}</span>
                 <div className="prov-logos">
                   {br[k].slice(0, 8).map((p) => (
                     <a href={br.link} target="_blank" rel="noreferrer" key={p.provider_id} title={p.provider_name}>
@@ -220,11 +223,11 @@ export default function Film() {
               </div>
             ) : null,
           )}
-          <p className="meta">Availability in Brazil, via JustWatch.</p>
+          <p className="meta">{t('Availability in Brazil, via JustWatch.')}</p>
         </section>
       )}
 
-      {recs.length > 0 && <FilmSection title="If you liked this…" films={recs} />}
+      {recs.length > 0 && <FilmSection title={t('If you liked this…')} films={recs} />}
 
       {logging && <LogModal film={meta} entry={logging === 'new' ? null : logging} onClose={() => setLogging(null)} />}
       {trailer && video && (
@@ -232,7 +235,7 @@ export default function Film() {
           <div className="video-wrap">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1`}
-              title={`Trailer for ${data.title}`}
+              title={t('Trailer for {title}', { title: data.title })}
               allow="autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
             />
