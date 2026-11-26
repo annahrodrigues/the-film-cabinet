@@ -19,7 +19,7 @@ function dedupe(list) {
 
 export default function Person() {
   const { id } = useParams();
-  const { films } = useStore();
+  const { films, people, toggleFavoritePerson } = useStore();
   const { data, loading, error } = useAsync(() => api.person(id), [id]);
   const [tab, setTab] = useState(null);
   const [bioOpen, setBioOpen] = useState(false);
@@ -58,6 +58,17 @@ export default function Person() {
             {data.place_of_birth && ` · ${data.place_of_birth}`}
             {data.deathday && ` · Died ${formatDate(data.deathday)}`}
           </p>
+          <div className="actions">
+            <button
+              type="button"
+              className={`btn ${people[data.id] ? 'saved' : ''}`}
+              aria-pressed={!!people[data.id]}
+              onClick={() => toggleFavoritePerson(data)}
+            >
+              {people[data.id] ? '♥ ' : '♡ '}
+              {data.known_for_department === 'Directing' ? 'Favorite director' : 'Favorite'}
+            </button>
+          </div>
           {bio && (
             <div className={`bio ${bioOpen ? 'open' : ''}`}>
               {bio.split('\n').filter(Boolean).map((p, i) => (

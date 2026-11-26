@@ -83,6 +83,12 @@ export default function Film() {
                 <span key={d.id}>
                   {i > 0 && ', '}
                   <Link to={`/person/${d.id}`}>{d.name}</Link>
+                  {store.people[d.id] && (
+                    <span className="fav-mark" title="One of your favorite directors">
+                      {' '}
+                      ♥<span className="sr-only"> favorite director</span>
+                    </span>
+                  )}
                 </span>
               ))}
             </p>

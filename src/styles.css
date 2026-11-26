@@ -530,6 +530,12 @@ textarea::placeholder {
   font-size: 14px;
   white-space: nowrap;
 }
+.section-gap {
+  margin-bottom: var(--s4);
+}
+.fav-mark {
+  color: var(--accent);
+}
 .section > .section-title {
   margin-bottom: var(--s4);
 }

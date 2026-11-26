@@ -60,7 +60,7 @@ export default function Cabinet() {
       {tab === 'diary' && <Diary />}
       {tab === 'watched' && <SortedGrid films={watched} recentKey="watchedAt" empty="No films marked as watched yet." />}
       {tab === 'watchlist' && <Watchlist films={watchlist} />}
-      {tab === 'favorites' && <SortedGrid films={favorites} recentKey="updatedAt" empty="No favorites yet — use ♡ Favorite on a film page." />}
+      {tab === 'favorites' && <Favorites films={favorites} />}
       {tab === 'ratings' && <Ratings films={rated} />}
       {tab === 'stats' && <Stats />}
     </div>
@@ -261,6 +261,59 @@ function Watchlist({ films }) {
             </div>
           </div>
         </Modal>
+      )}
+    </>
+  );
+}
+
+const DEPT = { Directing: 'Director', Acting: 'Actor', Writing: 'Writer', Camera: 'Cinematographer', Editing: 'Editor', Sound: 'Composer' };
+
+function PeopleSection({ title, people, first }) {
+  const { films } = useStore();
+  const watched = Object.values(films).filter((f) => f.watched);
+  return (
+    <section className={first ? '' : 'section'} aria-labelledby={`fav-${title}`}>
+      <h2 className="section-title section-gap" id={`fav-${title}`}>
+        {title}
+      </h2>
+      <div className="film-grid">
+        {people.map((p) => {
+          const seen = watched.filter((f) => f.directors?.some((d) => d.id === p.id)).length;
+          return (
+            <article className="film-card" key={p.id}>
+              <Link to={`/person/${p.id}`} className="poster-link" tabIndex={-1} aria-hidden="true">
+                <Poster path={p.profile_path} title={p.name} size="w185" />
+              </Link>
+              <h3 className="card-title">
+                <Link to={`/person/${p.id}`}>{p.name}</Link>
+              </h3>
+              <p className="meta">
+                {DEPT[p.known_for_department] || p.known_for_department || 'Person'}
+                {seen > 0 && ` · ${seen} ${seen === 1 ? 'film' : 'films'} watched`}
+              </p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Favorites({ films }) {
+  const { people } = useStore();
+  const list = Object.values(people).sort((a, b) => a.name.localeCompare(b.name));
+  const directors = list.filter((p) => p.known_for_department === 'Directing');
+  const others = list.filter((p) => p.known_for_department !== 'Directing');
+  return (
+    <>
+      {directors.length > 0 && <PeopleSection title="Directors" people={directors} first />}
+      {others.length > 0 && <PeopleSection title="People" people={others} first={!directors.length} />}
+      <section className={list.length ? 'section' : ''} aria-label="Favorite films">
+        {list.length > 0 && <h2 className="section-title section-gap">Films</h2>}
+        <SortedGrid films={films} recentKey="updatedAt" empty="No favorite films yet — use ♡ Favorite on a film page." />
+      </section>
+      {!directors.length && (
+        <p className="hint meta">Tip: open a director’s page and use ♡ Favorite director to keep them here.</p>
       )}
     </>
   );

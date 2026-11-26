@@ -5,7 +5,7 @@ import { pickMeta, uid } from './utils';
 
 const STORAGE_KEY = 'the-film-cabinet:v1';
 
-const empty = () => ({ films: {}, diary: [], settings: { tmdbKey: '' } });
+const empty = () => ({ films: {}, diary: [], people: {}, settings: { tmdbKey: '' } });
 
 function load() {
   try {
@@ -14,6 +14,7 @@ function load() {
     const d = JSON.parse(raw);
     return {
       films: d.films || {},
+      people: d.people || {},
       diary: d.diary || [],
       settings: { ...empty().settings, ...(d.settings || {}) },
     };
@@ -95,6 +96,21 @@ export function StoreProvider({ children }) {
         ),
       toggleWatchlist: (meta) => setState((s) => applyFilm(s, meta, (f) => ({ ...f, watchlist: !f.watchlist }))),
       toggleFavorite: (meta) => setState((s) => applyFilm(s, meta, (f) => ({ ...f, favorite: !f.favorite }))),
+      /** Favorite a person (director, actor…). Stores just what the Favorites tab needs. */
+      toggleFavoritePerson: (p) =>
+        setState((s) => {
+          const people = { ...s.people };
+          if (people[p.id]) delete people[p.id];
+          else
+            people[p.id] = {
+              id: p.id,
+              name: p.name,
+              profile_path: p.profile_path || null,
+              known_for_department: p.known_for_department || '',
+              favoritedAt: Date.now(),
+            };
+          return { ...s, people };
+        }),
       setRating: (meta, rating) =>
         setState((s) => applyFilm(s, meta, (f) => (rating == null ? { ...f, rating: null } : { ...markWatched(f), rating }))),
       refreshMeta: (meta) =>
@@ -138,7 +154,8 @@ export function StoreProvider({ children }) {
         setState((s) => {
           const films = data.films || {};
           const diary = data.diary || [];
-          if (mode === 'replace') return { ...s, films, diary };
+          const people = data.people || {};
+          if (mode === 'replace') return { ...s, films, diary, people };
           const merged = { ...s.films };
           for (const [id, f] of Object.entries(films)) {
             const cur = merged[id];
@@ -158,7 +175,7 @@ export function StoreProvider({ children }) {
             };
           }
           const ids = new Set(s.diary.map((e) => e.id));
-          return { ...s, films: merged, diary: [...s.diary, ...diary.filter((e) => !ids.has(e.id))] };
+          return { ...s, films: merged, people: { ...s.people, ...people }, diary: [...s.diary, ...diary.filter((e) => !ids.has(e.id))] };
         }),
 
       /** Apply records coming from a Letterboxd import. */
@@ -216,6 +233,7 @@ export function exportData(state) {
       version: 1,
       exportedAt: new Date().toISOString(),
       films: state.films,
+      people: state.people,
       diary: state.diary,
     },
     null,
