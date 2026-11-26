@@ -60,6 +60,26 @@ export default function Layout() {
       </a>
       <div className="portal">
         <header className="masthead">
+          <div className="header-tools">
+          <LanguageSwitch compact />
+          {sync.enabled && (
+            <Link to="/account" className="account-link" aria-current={loc.pathname === '/account' ? 'page' : undefined}>
+              {sync.account ? (
+                <>
+                  <span className="sr-only">{t('Account:')} </span>
+                  {sync.account.username}
+                  {sync.status.state === 'offline' || sync.status.state === 'error'
+                    ? ` · ${t('not synced')}`
+                    : sync.status.state === 'syncing' || sync.account.dirty
+                      ? ` · ${t('saving…')}`
+                      : ''}
+                </>
+              ) : (
+                t('Sign in')
+              )}
+            </Link>
+          )}
+          </div>
           <div className="masthead-row">
             <Link to="/" className="brand">
               The Film Cabinet
@@ -85,23 +105,6 @@ export default function Layout() {
               );
             })}
           </nav>
-          {sync.enabled && (
-            <Link to="/account" className="account-link" aria-current={loc.pathname === '/account' ? 'page' : undefined}>
-              {sync.account ? (
-                <>
-                  <span className="sr-only">{t('Account:')} </span>
-                  {sync.account.username}
-                  {sync.status.state === 'offline' || sync.status.state === 'error'
-                    ? ` · ${t('not synced')}`
-                    : sync.status.state === 'syncing' || sync.account.dirty
-                      ? ` · ${t('saving…')}`
-                      : ''}
-                </>
-              ) : (
-                t('Sign in')
-              )}
-            </Link>
-          )}
           </div>
         </header>
 
@@ -125,7 +128,6 @@ export default function Layout() {
             {t('Your records are kept in this browser. Make backups in')} <Link to="/settings">{t('Settings')}</Link>.
           </p>
           <ThemeSwitch />
-          <LanguageSwitch />
           <p className="meta tmdb-credit">
             {t('Film data and images from')}{' '}
             <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">

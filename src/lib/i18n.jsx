@@ -66,16 +66,17 @@ export function LangProvider({ children }) {
 
 export const useLang = () => useContext(LangContext);
 
-export function LanguageSwitch() {
+/** compact: short "EN / PT" buttons for the header (full names stay available to screen readers). */
+export function LanguageSwitch({ compact = false }) {
   const { lang, setLang } = useLang();
   return (
-    <div className="theme-switch" role="group" aria-label={t('Language')}>
-      <span className="meta">{t('Language')}</span>
-      <button type="button" className="seg" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
-        English
+    <div className={`theme-switch ${compact ? 'lang-compact' : ''}`} role="group" aria-label={t('Language')}>
+      <span className={compact ? 'sr-only' : 'meta'}>{t('Language')}</span>
+      <button type="button" className="seg" lang="en" aria-pressed={lang === 'en'} aria-label={compact ? 'English' : undefined} onClick={() => setLang('en')}>
+        {compact ? 'EN' : 'English'}
       </button>
-      <button type="button" className="seg" lang="pt-BR" aria-pressed={lang === 'pt'} onClick={() => setLang('pt')}>
-        Português
+      <button type="button" className="seg" lang="pt-BR" aria-pressed={lang === 'pt'} aria-label={compact ? 'Português' : undefined} onClick={() => setLang('pt')}>
+        {compact ? 'PT' : 'Português'}
       </button>
     </div>
   );

@@ -285,9 +285,25 @@ a:hover {
   gap: var(--s2);
   flex: 1;
 }
-.tabs-row .account-link {
-  margin-bottom: var(--s1);
+.header-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s4);
+  margin: calc(-1 * var(--s3)) 0 var(--s1);
+}
+.header-tools .account-link {
   white-space: nowrap;
+}
+.lang-compact {
+  gap: 0;
+}
+.lang-compact .seg {
+  min-width: var(--touch);
+  padding: 0 var(--s2);
+}
+.lang-compact .seg + .seg {
+  border-left: 0;
 }
 .folder-tab {
   --shape: polygon(0 10px, 6px 2px, 34% 2px, calc(34% + 8px) 9px, calc(100% - 6px) 9px, 100% 15px, 100% 100%, 0 100%);
@@ -1466,21 +1482,20 @@ textarea::placeholder {
     flex-wrap: wrap;
     gap: 0;
   }
-  .tabs-row .account-link {
-    order: -1;
-    width: 100%;
-    justify-content: flex-end;
-    margin: calc(-1 * var(--s2)) 0 var(--s1);
+  .header-tools {
+    margin: 0 0 var(--s2);
   }
   .folder-tabs {
     gap: var(--s1);
     flex-basis: 100%;
   }
   .folder-tab {
-    flex: 1 1 calc(25% - 4px);
-    min-width: max-content;
-    padding: 14px var(--s2) var(--s2);
-    font-size: 14px;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 14px var(--s1) var(--s2);
+    font-size: 13px;
+    line-height: 16px;
+    text-align: center;
   }
   .main {
     padding: var(--s4);

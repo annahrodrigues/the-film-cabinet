@@ -15,7 +15,7 @@ A private film archive — a 1970s film magazine with the structure of a 2000s p
 - **Letterboxd import**: upload the .zip exported from Letterboxd to bring in your diary, ratings, reviews, likes and watchlist.
 - **Backup**: export and restore everything as JSON.
 - **Account and sync**: sign in with just a username and a password to keep the same cabinet on your phone and computer. Anything saved before signing in is merged into the account.
-- **English or Portuguese**: switch the interface (and film titles and synopses from TMDB) to Brazilian Portuguese in the footer or in Settings.
+- **English or Portuguese**: switch the interface (and film titles and synopses from TMDB) to Brazilian Portuguese with the EN / PT buttons at the top of the page, or in Settings.
 - **Light and dark themes**: follows the system, or pick one manually (the choice is remembered).
 
 ## Design
