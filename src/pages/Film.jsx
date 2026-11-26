@@ -36,7 +36,7 @@ export default function Film() {
 
   // refresh stored metadata (e.g. runtime, genres) when the page opens
   useEffect(() => {
-    if (data && saved && (!saved.runtime || !saved.genre_ids)) store.refreshMeta(data);
+    if (data && saved && (!saved.runtime || !saved.genre_ids || !saved.directors)) store.refreshMeta(data);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 

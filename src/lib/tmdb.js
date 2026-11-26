@@ -76,6 +76,7 @@ export const api = {
       append_to_response: 'credits,videos,recommendations,watch/providers,release_dates',
       include_video_language: 'en,null',
     }),
+  movieCredits: (id) => tmdb(`/movie/${id}`, { append_to_response: 'credits' }),
   recommendations: (id) => tmdb(`/movie/${id}/recommendations`),
   person: (id) => tmdb(`/person/${id}`, { append_to_response: 'movie_credits' }),
   validate: (key) => tmdb('/configuration', {}, { key }),

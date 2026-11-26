@@ -35,6 +35,8 @@ export function pickMeta(m) {
     release_date: m.release_date,
     genre_ids: m.genre_ids ?? m.genres?.map((g) => g.id),
     runtime: m.runtime || undefined,
+    // only when the response includes credits (film detail)
+    directors: m.credits?.crew ? m.credits.crew.filter((c) => c.job === 'Director').map(({ id, name }) => ({ id, name })) : undefined,
   };
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
 }

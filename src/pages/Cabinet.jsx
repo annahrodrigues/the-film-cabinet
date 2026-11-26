@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FilmGrid, Poster } from '../components/FilmCard';
 import Modal from '../components/Modal';
 import StarRating from '../components/StarRating';
 import { useStore } from '../lib/store';
+import { api, hasKey } from '../lib/tmdb';
 import { GENRES, formatRuntime, formatStars, isoFromTs, monthName, shuffle, yearOf } from '../lib/utils';
 
 const TABS = [
@@ -91,17 +92,151 @@ function SortedGrid({ films, recentKey, empty, extra }) {
   );
 }
 
+/** Fetch director info for saved films that don't have it yet (older entries, films added from lists). */
+function useDirectorBackfill(films) {
+  const { refreshMeta } = useStore();
+  const requested = useRef(new Set());
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!hasKey()) return;
+    const todo = films.filter((f) => !f.directors && !requested.current.has(f.id)).map((f) => f.id);
+    if (!todo.length) return;
+    todo.forEach((id) => requested.current.add(id));
+    setPending((p) => p + todo.length);
+    let idx = 0;
+    const worker = async () => {
+      while (idx < todo.length) {
+        const id = todo[idx++];
+        try {
+          refreshMeta(await api.movieCredits(id));
+        } catch {
+          /* leave it without a director */
+        }
+        setPending((p) => p - 1);
+      }
+    };
+    for (let i = 0; i < Math.min(4, todo.length); i++) worker();
+  }, [films, refreshMeta]);
+  return pending;
+}
+
+const yearMatches = (film, year) => {
+  const y = yearOf(film.release_date);
+  return year.endsWith('s') ? y.slice(0, 3) === year.slice(0, 3) : y === year;
+};
+
 function Watchlist({ films }) {
+  const [sp, setSp] = useSearchParams();
+  const genre = sp.get('genre') || '';
+  const year = sp.get('year') || '';
+  const director = sp.get('director') || '';
+  const pending = useDirectorBackfill(films);
   const [pick, setPick] = useState(null);
-  const roll = () => setPick(shuffle(films.filter((f) => f.id !== pick?.id))[0] || films[0]);
+
+  const options = useMemo(() => {
+    const genres = {};
+    const years = new Set();
+    const directors = {};
+    for (const f of films) {
+      for (const g of f.genre_ids || []) if (GENRES[g]) genres[g] = (genres[g] || 0) + 1;
+      const y = yearOf(f.release_date);
+      if (y) years.add(y);
+      for (const d of f.directors || []) directors[d.id] = { name: d.name, n: (directors[d.id]?.n || 0) + 1 };
+    }
+    const yearList = [...years].sort().reverse();
+    return {
+      genres: Object.entries(genres).sort((a, b) => GENRES[a[0]].localeCompare(GENRES[b[0]])),
+      decades: [...new Set(yearList.map((y) => `${y.slice(0, 3)}0s`))],
+      years: yearList,
+      directors: Object.entries(directors).sort((a, b) => b[1].n - a[1].n || a[1].name.localeCompare(b[1].name)),
+    };
+  }, [films]);
+
+  const filtered = films.filter(
+    (f) =>
+      (!genre || f.genre_ids?.includes(Number(genre))) &&
+      (!year || yearMatches(f, year)) &&
+      (!director || f.directors?.some((d) => String(d.id) === director)),
+  );
+  const active = genre || year || director;
+
+  const setFilter = (k, v) => {
+    const n = new URLSearchParams(sp);
+    if (v) n.set(k, v);
+    else n.delete(k);
+    setSp(n, { replace: true });
+  };
+  const clear = () => setSp({ tab: 'watchlist' }, { replace: true });
+  const roll = () => setPick(shuffle(filtered.filter((f) => f.id !== pick?.id))[0] || filtered[0]);
+
+  if (!films.length) return <p className="empty">Your watchlist is empty. Use + Watchlist on any film to save it for later.</p>;
+
   return (
     <>
+      <div className="filters" role="group" aria-label="Filter your watchlist">
+        <label>
+          <span>Genre</span>
+          <select value={genre} onChange={(e) => setFilter('genre', e.target.value)}>
+            <option value="">All genres</option>
+            {options.genres.map(([g, n]) => (
+              <option key={g} value={g}>
+                {GENRES[g]} ({n})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Year</span>
+          <select value={year} onChange={(e) => setFilter('year', e.target.value)}>
+            <option value="">All years</option>
+            <optgroup label="Decades">
+              {options.decades.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Years">
+              {options.years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
+        <label>
+          <span>Director</span>
+          <select value={director} onChange={(e) => setFilter('director', e.target.value)} disabled={!options.directors.length && !director}>
+            <option value="">All directors</option>
+            {options.directors.map(([id, d]) => (
+              <option key={id} value={id}>
+                {d.name}
+                {d.n > 1 ? ` (${d.n})` : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="filter-note meta" role="status">
+          {active ? `Showing ${filtered.length} of ${films.length}` : `${films.length} ${films.length === 1 ? 'film' : 'films'}`}
+          {active && (
+            <>
+              {' · '}
+              <button type="button" className="link-btn inline" onClick={clear}>
+                Clear filters
+              </button>
+            </>
+          )}
+          {pending > 0 && <span className="block">Looking up directors… {pending} left</span>}
+          {!hasKey() && <span className="block">Add your TMDB key in Settings to filter by director.</span>}
+        </p>
+      </div>
       <SortedGrid
-        films={films}
+        films={filtered}
         recentKey="addedAt"
-        empty="Your watchlist is empty. Use + Watchlist on any film to save it for later."
+        empty="No films on your watchlist match these filters."
         extra={
-          films.length > 1 && (
+          filtered.length > 1 && (
             <button type="button" className="btn" onClick={roll}>
               Pick tonight’s film
             </button>

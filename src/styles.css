@@ -682,6 +682,16 @@ textarea::placeholder {
   gap: var(--s1);
   flex: 1 1 150px;
 }
+.filter-note {
+  flex: 1 1 100%;
+}
+.filter-note .block {
+  display: block;
+}
+.link-btn.inline {
+  padding: 12px 0;
+  font-size: inherit;
+}
 .directory {
   margin-bottom: var(--s5);
   padding-bottom: var(--s5);
