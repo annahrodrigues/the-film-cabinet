@@ -24,7 +24,7 @@ The interface follows The Film Cabinet UI kit: Georgia italic for the brand and 
 
 ## How it works
 
-- Film data comes from [TMDB](https://www.themoviedb.org). On first launch the app asks for a free API key (Settings → API on the TMDB website).
+- Film data comes from [TMDB](https://www.themoviedb.org). The sync server forwards TMDB requests with the site’s own key (the `TMDB_KEY` secret, set with `npx wrangler secret put TMDB_KEY`), so visitors don’t need a key. A personal key can still be added in Settings.
 - Your records and the key are saved in the browser's `localStorage`. Without an account nothing leaves the browser; when you sign in, they're also kept in your account on the sync server.
 
 ## Sync server

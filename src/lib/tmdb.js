@@ -1,8 +1,11 @@
 // Minimal TMDB API client (https://developer.themoviedb.org)
 import { useEffect, useState } from 'react';
+import { SYNC_URL } from '../config';
 
 const BASE = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p/';
+// The sync server forwards TMDB requests with the site's own key, so visitors don't need one.
+const PROXY = SYNC_URL ? `${SYNC_URL}/tmdb` : '';
 
 let apiKey = '';
 let language = 'en-US';
@@ -16,7 +19,10 @@ export function configureTmdb(key) {
   }
 }
 
-export const hasKey = () => !!apiKey;
+/** True when films can be fetched: a personal key, or the site's server key. */
+export const hasKey = () => !!apiKey || !!PROXY;
+export const usesServerKey = () => !apiKey && !!PROXY;
+export const serverKeyAvailable = () => !!PROXY;
 
 export function setTmdbLanguage(l) {
   if (l !== language) {
@@ -36,11 +42,11 @@ export class TmdbError extends Error {}
  */
 export async function tmdb(path, params = {}, { key } = {}) {
   const k = (key ?? apiKey).trim();
-  if (!k) throw new TmdbError('TMDB key not set.');
+  if (!k && !PROXY) throw new TmdbError('TMDB key not set.');
   const bearer = k.length > 40;
-  const url = new URL(BASE + path);
+  const url = new URL((k ? BASE : PROXY) + path);
   const p = { language, ...params };
-  if (!bearer) p.api_key = k;
+  if (k && !bearer) p.api_key = k;
   for (const [a, b] of Object.entries(p)) {
     if (b !== undefined && b !== null && b !== '') url.searchParams.set(a, b);
   }
@@ -49,7 +55,7 @@ export async function tmdb(path, params = {}, { key } = {}) {
   if (useCache && cache.has(cacheKey)) return cache.get(cacheKey);
 
   const headers = { accept: 'application/json' };
-  if (bearer) headers.Authorization = `Bearer ${k}`;
+  if (k && bearer) headers.Authorization = `Bearer ${k}`;
 
   const req = fetch(url, { headers }).then(async (r) => {
     if (!r.ok) {

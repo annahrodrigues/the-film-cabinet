@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useStore } from '../lib/store';
-import { api } from '../lib/tmdb';
+import { api, hasKey } from '../lib/tmdb';
 import { t } from '../lib/i18n';
 
 /** Form to save and validate the TMDB key. */
@@ -51,7 +51,7 @@ export default function KeyForm({ onSaved }) {
 
 export function NeedsKey({ children }) {
   const { settings } = useStore();
-  if (settings.tmdbKey) return children;
+  if (settings.tmdbKey || hasKey()) return children;
   return (
     <div className="welcome">
       <div className="welcome-card">

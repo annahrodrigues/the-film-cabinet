@@ -94,9 +94,33 @@ async function checkPassword(env, username, secret) {
   await env.DB.prepare('DELETE FROM attempts WHERE username = ?').bind(username).run();
 }
 
-async function route(req, env) {
+// TMDB endpoints the site uses. Anything else is refused.
+const TMDB_PATHS =
+  /^\/(configuration|trending\/movie\/week|movie\/(now_playing|upcoming|top_rated)|movie\/\d+(\/recommendations)?|discover\/movie|search\/(movie|person)|person\/\d+)$/;
+
+/** Fetch from TMDB with the site's own key (secret TMDB_KEY), so visitors don't need one. */
+async function tmdbProxy(req, env, sub, originOk) {
+  if (!originOk) fail(403, 'Not allowed.');
+  if (!env.TMDB_KEY) fail(503, 'TMDB key not set.');
+  if (!TMDB_PATHS.test(sub)) fail(404, 'Not found.');
+  const url = new URL(`https://api.themoviedb.org/3${sub}`);
+  for (const [k, v] of new URL(req.url).searchParams) if (k !== 'api_key') url.searchParams.set(k, v);
+  const key = env.TMDB_KEY.trim();
+  const headers = { accept: 'application/json' };
+  if (key.length > 40) headers.authorization = `Bearer ${key}`;
+  else url.searchParams.set('api_key', key);
+  const r = await fetch(url, { headers, cf: { cacheTtl: 3600, cacheEverything: true } });
+  return new Response(r.body, {
+    status: r.status,
+    headers: { 'content-type': 'application/json', 'cache-control': r.ok ? 'public, max-age=600' : 'no-store' },
+  });
+}
+
+async function route(req, env, originOk) {
   const { pathname } = new URL(req.url);
   const key = `${req.method} ${pathname}`;
+
+  if (req.method === 'GET' && pathname.startsWith('/tmdb/')) return tmdbProxy(req, env, pathname.slice(5), originOk);
 
   if (key === 'GET /') return json(200, { ok: true, service: 'the-film-cabinet-sync' });
 
@@ -199,7 +223,7 @@ export default {
 
     let res;
     try {
-      res = await route(req, env);
+      res = await route(req, env, allowed.includes(origin));
     } catch (e) {
       if (e instanceof HttpError) res = json(e.status, { error: e.message });
       else {

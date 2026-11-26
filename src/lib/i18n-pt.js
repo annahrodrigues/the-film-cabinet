@@ -251,6 +251,9 @@ const PT = {
   'Choose the language, and follow your system or keep the cabinet light or dark. Your choices are remembered in this browser.':
     'Escolha o idioma e siga o sistema ou deixe o gabinete claro ou escuro. Suas escolhas ficam lembradas neste navegador.',
   'TMDB key': 'Chave da TMDB',
+  'This site already has its own TMDB key, so you don’t need one. If you prefer, you can use a personal key from':
+    'Este site já tem a própria chave da TMDB, então você não precisa de uma. Se preferir, pode usar uma chave pessoal de',
+  'Not allowed.': 'Não permitido.',
   'It’s what brings in posters, synopses and recommendations. Get one for free at': 'É ela que traz pôsteres, sinopses e recomendações. Obtenha uma de graça em',
   'Backup': 'Backup',
   'Keep a copy of your cabinet as a file. Download one now and then, even if you use an account.':

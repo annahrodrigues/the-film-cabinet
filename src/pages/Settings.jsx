@@ -6,6 +6,7 @@ import { LanguageSwitch, t, tn } from '../lib/i18n';
 import { collect, matchAll, readFiles } from '../lib/letterboxd';
 import { exportData, useStore } from '../lib/store';
 import { downloadFile, todayISO } from '../lib/utils';
+import { hasKey, serverKeyAvailable } from '../lib/tmdb';
 
 export default function Settings() {
   const store = useStore();
@@ -76,7 +77,9 @@ export default function Settings() {
       <section className="panel settings-panel">
         <h2 className="panel-title">{t('TMDB key')}</h2>
         <p>
-          {t('It’s what brings in posters, synopses and recommendations. Get one for free at')}{' '}
+          {serverKeyAvailable()
+            ? t('This site already has its own TMDB key, so you don’t need one. If you prefer, you can use a personal key from')
+            : t('It’s what brings in posters, synopses and recommendations. Get one for free at')}{' '}
           <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">
             themoviedb.org/settings/api
           </a>
@@ -126,12 +129,12 @@ export default function Settings() {
           {t('On Letterboxd, go to Settings → Data → Export your data and upload the downloaded .zip here (or the .csv files). Diary, ratings, reviews, likes (they become favorites) and watchlist come along. Nothing gets deleted.')}
         </p>
         <div className="btn-row">
-          <button className="btn" onClick={() => lbInput.current?.click()} disabled={!store.settings.tmdbKey || lb?.phase === 'matching' || lb?.phase === 'reading'}>
+          <button className="btn" onClick={() => lbInput.current?.click()} disabled={!hasKey() || lb?.phase === 'matching' || lb?.phase === 'reading'}>
             <Icon name="upload" size={16} /> {t('Choose Letterboxd file')}
           </button>
           <input ref={lbInput} type="file" accept=".zip,.csv" multiple hidden onChange={importLetterboxd} />
         </div>
-        {!store.settings.tmdbKey && <p className="meta">{t('Set up the TMDB key first — it’s used to identify each film.')}</p>}
+        {!hasKey() && <p className="meta">{t('Set up the TMDB key first — it’s used to identify each film.')}</p>}
         {lb?.phase === 'reading' && <p className="status">{t('Reading files…')}</p>}
         {lb?.phase === 'matching' && (
           <div className="status">
