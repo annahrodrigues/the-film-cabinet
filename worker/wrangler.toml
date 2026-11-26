@@ -1,0 +1,14 @@
+name = "the-film-cabinet-sync"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Sites allowed to call this server
+ALLOWED_ORIGINS = "https://annahrodrigues.github.io,http://localhost:5178"
+# Personal use: at most this many accounts can be created
+MAX_USERS = "5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "the-film-cabinet"
+database_id = "00000000-0000-0000-0000-000000000000"

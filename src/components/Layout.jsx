@@ -1,5 +1,6 @@
 import { Component, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSync } from '../lib/sync';
 import { CabinetPanel, ExplorePanel, ThemeSwitch } from './Panels';
 
 class ErrorBoundary extends Component {
@@ -34,6 +35,7 @@ export default function Layout() {
   const [sp] = useSearchParams();
   const [q, setQ] = useState('');
   const isHome = loc.pathname === '/';
+  const sync = useSync();
 
   useEffect(() => {
     if (loc.pathname === '/search') setQ(sp.get('q') || '');
@@ -70,6 +72,7 @@ export default function Layout() {
               </button>
             </form>
           </div>
+          <div className="tabs-row">
           <nav className="folder-tabs" aria-label="Lists">
             {TABS.map((t) => {
               const active = t.match(loc.pathname, sp.get('tab'));
@@ -80,6 +83,24 @@ export default function Layout() {
               );
             })}
           </nav>
+          {sync.enabled && (
+            <Link to="/account" className="account-link" aria-current={loc.pathname === '/account' ? 'page' : undefined}>
+              {sync.account ? (
+                <>
+                  <span className="sr-only">Account: </span>
+                  {sync.account.username}
+                  {sync.status.state === 'offline' || sync.status.state === 'error'
+                    ? ' · not synced'
+                    : sync.status.state === 'syncing' || sync.account.dirty
+                      ? ' · saving…'
+                      : ''}
+                </>
+              ) : (
+                'Sign in'
+              )}
+            </Link>
+          )}
+          </div>
         </header>
 
         <div className="portal-body">

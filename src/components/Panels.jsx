@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store';
+import { useSync } from '../lib/sync';
 import { useTheme } from '../lib/theme';
 
 /** Sidebar box with the cabinet counters. */
 export function CabinetPanel() {
   const { films, diary } = useStore();
+  const sync = useSync();
   const all = Object.values(films);
   const rows = [
     ['Watchlist', '/cabinet?tab=watchlist', all.filter((f) => f.watchlist).length],
@@ -30,6 +32,7 @@ export function CabinetPanel() {
       <p className="panel-foot">
         <Link to="/cabinet?tab=stats">Stats</Link>
         <Link to="/settings">Settings</Link>
+        {sync.enabled && <Link to="/account">{sync.account ? 'Account' : 'Sign in to sync'}</Link>}
       </p>
     </section>
   );

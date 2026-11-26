@@ -14,6 +14,7 @@ A private film archive — a 1970s film magazine with the structure of a 2000s p
 - **People**: filmographies for directors and actors, with "you've seen X of Y".
 - **Letterboxd import**: upload the .zip exported from Letterboxd to bring in your diary, ratings, reviews, likes and watchlist.
 - **Backup**: export and restore everything as JSON.
+- **Account and sync**: sign in with just a username and a password to keep the same cabinet on your phone and computer. Anything saved before signing in is merged into the account.
 - **Light and dark themes**: follows the system, or pick one manually (the choice is remembered).
 
 ## Design
@@ -23,7 +24,30 @@ The interface follows The Film Cabinet UI kit: Georgia italic for the brand and 
 ## How it works
 
 - Film data comes from [TMDB](https://www.themoviedb.org). On first launch the app asks for a free API key (Settings → API on the TMDB website).
-- Your records and the key live **only in the browser's `localStorage`**. There is no server and no account. Use the backup to move between devices.
+- Your records and the key are saved in the browser's `localStorage`. Without an account nothing leaves the browser; when you sign in, they're also kept in your account on the sync server.
+
+## Sync server
+
+Sign-in and sync use a small Cloudflare Worker with a D1 database, in [`worker/`](worker/).
+
+- The password never leaves the browser: it's turned into a key with PBKDF2, and the server stores only a salted hash of that key. Sessions are random tokens stored as hashes and expire after 180 days.
+- After 10 wrong passwords, sign-in for that username pauses for 15 minutes. At most `MAX_USERS` accounts can be created (default 5).
+- There's no email, so there's no password recovery. Keep a backup.
+
+Deploying it (needs a free Cloudflare account):
+
+```bash
+cd worker
+npm install
+npx wrangler login
+npx wrangler d1 create the-film-cabinet   # put the printed database_id in wrangler.toml
+npm run db:remote
+npm run deploy                            # prints the worker URL
+```
+
+Then set that URL as `VITE_SYNC_URL` (in `.github/workflows/deploy.yml`) so the site shows sign-in.
+
+To try it locally: `npm run db:local && npm run dev` in `worker/`, and start the site with `VITE_SYNC_URL=http://localhost:8787 npm run dev`.
 
 ## Running locally
 

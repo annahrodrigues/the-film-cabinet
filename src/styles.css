@@ -244,13 +244,50 @@ a:hover {
   min-width: 0;
 }
 
+.account-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-size: 14px;
+  font-weight: 700;
+}
+.account-link[aria-current='page'] {
+  color: var(--ink);
+  text-decoration: none;
+}
+.account-form {
+  max-width: 420px;
+}
+.account-form input {
+  width: 100%;
+}
+.account-form .meta + .meta {
+  margin-top: var(--s2);
+}
+.account-foot {
+  margin-top: var(--s5);
+}
+.panel-foot {
+  flex-wrap: wrap;
+}
+
 /* folder tabs: notched top and their own border */
+.tabs-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  border-bottom: 1px solid var(--line);
+}
 .folder-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
-  margin-top: var(--s4);
-  border-bottom: 1px solid var(--line);
+  flex: 1;
+}
+.tabs-row .account-link {
+  margin-bottom: var(--s1);
+  white-space: nowrap;
 }
 .folder-tab {
   --shape: polygon(0 10px, 6px 2px, 34% 2px, calc(34% + 8px) 9px, calc(100% - 6px) 9px, 100% 15px, 100% 100%, 0 100%);
@@ -1425,8 +1462,19 @@ textarea::placeholder {
   .search {
     flex: 1 1 auto;
   }
+  .tabs-row {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+  .tabs-row .account-link {
+    order: -1;
+    width: 100%;
+    justify-content: flex-end;
+    margin: calc(-1 * var(--s2)) 0 var(--s1);
+  }
   .folder-tabs {
     gap: var(--s1);
+    flex-basis: 100%;
   }
   .folder-tab {
     flex: 1 1 calc(25% - 4px);

@@ -4,6 +4,8 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { NeedsKey } from './components/KeyForm';
 import { StoreProvider } from './lib/store';
+import { SyncProvider } from './lib/sync';
+import Account from './pages/Account';
 import Cabinet from './pages/Cabinet';
 import Discover from './pages/Discover';
 import Film from './pages/Film';
@@ -18,6 +20,7 @@ const tmdb = (el) => <NeedsKey>{el}</NeedsKey>;
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <StoreProvider>
+      <SyncProvider>
       <HashRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -28,10 +31,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="person/:id" element={tmdb(<Person />)} />
             <Route path="cabinet" element={<Cabinet />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="account" element={<Account />} />
             <Route path="*" element={<p className="empty">This drawer doesn’t exist.</p>} />
           </Route>
         </Routes>
       </HashRouter>
+      </SyncProvider>
     </StoreProvider>
   </React.StrictMode>,
 );
