@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FilmGrid, Poster } from '../components/FilmCard';
-import Icon from '../components/Icon';
 import Modal from '../components/Modal';
 import StarRating from '../components/StarRating';
 import { useStore } from '../lib/store';
@@ -28,7 +27,7 @@ const SORTS = {
 
 export default function Cabinet() {
   const store = useStore();
-  const [sp, setSp] = useSearchParams();
+  const [sp] = useSearchParams();
   const tab = sp.get('tab') || 'diary';
   const all = Object.values(store.films);
   const watched = all.filter((f) => f.watched);
@@ -41,26 +40,26 @@ export default function Cabinet() {
     <div className="cabinet">
       <header className="page-head">
         <p className="kicker">Personal archive</p>
-        <h1>My Cabinet</h1>
-        <p className="lede typed">
+        <h1 className="page-title">My cabinet</h1>
+        <p className="meta">
           {watched.length} watched · {watchlist.length} on watchlist · {plural(favorites.length, 'favorite', 'favorites')} ·{' '}
           {plural(store.diary.length, 'entry', 'entries')}
         </p>
       </header>
 
-      <div className="tabs drawer-tabs">
+      <nav className="subnav" aria-label="Cabinet sections">
         {TABS.map((t) => (
-          <button key={t.k} className={tab === t.k ? 'active' : ''} onClick={() => setSp(t.k === 'diary' ? {} : { tab: t.k })}>
+          <Link key={t.k} to={t.k === 'diary' ? '/cabinet' : `/cabinet?tab=${t.k}`} aria-current={tab === t.k ? 'page' : undefined}>
             {t.label}
-            {counts[t.k] != null && <span className="count">{counts[t.k]}</span>}
-          </button>
+            {counts[t.k] != null && <span className="num"> {counts[t.k]}</span>}
+          </Link>
         ))}
-      </div>
+      </nav>
 
       {tab === 'diary' && <Diary />}
       {tab === 'watched' && <SortedGrid films={watched} recentKey="watchedAt" empty="No films marked as watched yet." />}
       {tab === 'watchlist' && <Watchlist films={watchlist} />}
-      {tab === 'favorites' && <SortedGrid films={favorites} recentKey="updatedAt" empty="No favorites yet — tap the ♥ on a film." />}
+      {tab === 'favorites' && <SortedGrid films={favorites} recentKey="updatedAt" empty="No favorites yet — use ♡ Favorite on a film page." />}
       {tab === 'ratings' && <Ratings films={rated} />}
       {tab === 'stats' && <Stats />}
     </div>
@@ -100,11 +99,11 @@ function Watchlist({ films }) {
       <SortedGrid
         films={films}
         recentKey="addedAt"
-        empty="Your watchlist is empty. Use the ⏱ on any film to save it for later."
+        empty="Your watchlist is empty. Use + Watchlist on any film to save it for later."
         extra={
           films.length > 1 && (
-            <button className="btn" onClick={roll}>
-              <Icon name="shuffle" size={16} /> Pick tonight’s film
+            <button type="button" className="btn" onClick={roll}>
+              Pick tonight’s film
             </button>
           )
         }
@@ -115,11 +114,11 @@ function Watchlist({ films }) {
             <Link to={`/film/${pick.id}`} onClick={() => setPick(null)}>
               <Poster path={pick.poster_path} title={pick.title} size="w342" />
             </Link>
-            <h3>{pick.title}</h3>
+            <h3 className="list-card-title">{pick.title}</h3>
             <p className="typed">{yearOf(pick.release_date)}</p>
             <div className="modal-actions">
-              <button className="btn ghost" onClick={roll}>
-                <Icon name="shuffle" size={16} /> Pick another
+              <button type="button" className="btn" onClick={roll}>
+                Pick another
               </button>
               <Link className="btn primary" to={`/film/${pick.id}`} onClick={() => setPick(null)}>
                 Open the film
@@ -211,9 +210,9 @@ function Diary() {
                     </div>
                     <div className="diary-marks">
                       {e.rating != null && <span className="card-stars">{formatStars(e.rating)}</span>}
-                      {f.favorite && <Icon name="heart" size={15} filled className="fav-ink" title="Favorite" />}
-                      {e.rewatch && <Icon name="repeat" size={15} title="Rewatch" />}
-                      {e.review && <Icon name="review" size={15} title="Has a review" />}
+                      {f.favorite && <span>♥ Favorite</span>}
+                      {e.rewatch && <span>Rewatch</span>}
+                      {e.review && <span>Review</span>}
                     </div>
                   </li>
                 );
@@ -306,7 +305,7 @@ function Stats() {
         </div>
       </div>
       {withRuntime < watched.length && (
-        <p className="fine">
+        <p className="meta">
           * Runtime known for {withRuntime} of {watched.length} films (open a film’s page to fill it in). Total: {formatRuntime(minutes)}.
         </p>
       )}
@@ -314,25 +313,25 @@ function Stats() {
       <div className="stat-panels">
         {rated.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">Rating distribution</h3>
+            <h3 className="panel-title">Rating distribution</h3>
             <Bars data={hist} />
           </section>
         )}
         {genres.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">Top genres</h3>
+            <h3 className="panel-title">Top genres</h3>
             <Bars data={genres} />
           </section>
         )}
         {decades.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">By release decade</h3>
+            <h3 className="panel-title">By release decade</h3>
             <Bars data={decades} />
           </section>
         )}
         {years.length > 0 && (
           <section className="panel">
-            <h3 className="mini-title">Screenings per year</h3>
+            <h3 className="panel-title">Screenings per year</h3>
             <Bars data={years} />
           </section>
         )}

@@ -52,8 +52,8 @@ export default function Person() {
         {data.profile_path ? <img src={img(data.profile_path, 'w300')} alt="" className="portrait" /> : <div className="portrait blank" />}
         <div>
           <p className="kicker">{labels[defaultTab]}</p>
-          <h1>{data.name}</h1>
-          <p className="typed small">
+          <h1 className="page-title">{data.name}</h1>
+          <p className="meta">
             {data.birthday && `Born ${formatDate(data.birthday)}`}
             {data.place_of_birth && ` · ${data.place_of_birth}`}
             {data.deathday && ` · Died ${formatDate(data.deathday)}`}
@@ -66,23 +66,23 @@ export default function Person() {
             </div>
           )}
           {bio && bio.length > 600 && (
-            <button className="link-btn" onClick={() => setBioOpen((v) => !v)}>
+            <button type="button" className="link-btn" onClick={() => setBioOpen((v) => !v)}>
               {bioOpen ? 'show less' : 'read full biography'}
             </button>
           )}
         </div>
       </header>
 
-      <div className="tabs">
+      <div className="subnav" role="group" aria-label="Filmography">
         {Object.entries(groups).map(([k, g]) =>
           g.length ? (
-            <button key={k} className={current === k ? 'active' : ''} onClick={() => setTab(k)}>
-              {labels[k]} <span className="count">{g.length}</span>
+            <button type="button" key={k} aria-pressed={current === k} onClick={() => setTab(k)}>
+              {labels[k]} <span className="num">{g.length}</span>
             </button>
           ) : null,
         )}
       </div>
-      <p className="progress-note typed">
+      <p className="progress-note meta">
         You’ve seen {seen} of {list.length}
         <span className="progress-bar">
           <span style={{ width: `${list.length ? (seen / list.length) * 100 : 0}%` }} />

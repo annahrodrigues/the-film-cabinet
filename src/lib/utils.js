@@ -103,3 +103,31 @@ export function downloadFile(name, content, type = 'application/json') {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export const COUNTRIES = [
+  ['US', 'United States'],
+  ['GB', 'United Kingdom'],
+  ['FR', 'France'],
+  ['IT', 'Italy'],
+  ['DE', 'Germany'],
+  ['ES', 'Spain'],
+  ['SE', 'Sweden'],
+  ['DK', 'Denmark'],
+  ['PL', 'Poland'],
+  ['RU', 'Russia'],
+  ['JP', 'Japan'],
+  ['KR', 'South Korea'],
+  ['HK', 'Hong Kong'],
+  ['CN', 'China'],
+  ['TW', 'Taiwan'],
+  ['IN', 'India'],
+  ['IR', 'Iran'],
+  ['BR', 'Brazil'],
+  ['AR', 'Argentina'],
+  ['MX', 'Mexico'],
+  ['CA', 'Canada'],
+  ['AU', 'Australia'],
+];
+
+/** First genre name of a TMDB list item or detail. */
+export const genreName = (m) => GENRES[m.genre_ids?.[0]] || m.genres?.[0]?.name || '';

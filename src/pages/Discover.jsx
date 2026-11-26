@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorNote, FilmGrid, Loading } from '../components/FilmCard';
 import { useStore } from '../lib/store';
 import { api } from '../lib/tmdb';
-import { DECADES, GENRES, todayISO } from '../lib/utils';
+import { COUNTRIES, DECADES, GENRES, todayISO } from '../lib/utils';
+
+const DIRECTORY = {
+  genre: Object.entries(GENRES).sort((a, b) => a[1].localeCompare(b[1])),
+  decade: [['classics', 'Classics (before 1980)'], ...DECADES.map((d) => [String(d), `${d}s`])],
+  country: [...COUNTRIES].sort((a, b) => a[1].localeCompare(b[1])),
+};
 
 const SORTS = [
   { v: 'popularity.desc', label: 'Most popular' },
@@ -29,10 +35,11 @@ const LANGS = [
   { v: 'ru', label: 'Russian' },
 ];
 
-function buildParams({ genre, decade, sort, lang }, page) {
+function buildParams({ genre, decade, sort, lang, country }, page) {
   const p = { sort_by: sort, page };
   if (genre) p.with_genres = genre;
   if (lang) p.with_original_language = lang;
+  if (country) p.with_origin_country = country;
   if (decade === 'classics') p['primary_release_date.lte'] = '1979-12-31';
   else if (decade) {
     const d = Number(decade);
@@ -55,7 +62,9 @@ export default function Discover() {
     decade: sp.get('decade') || '',
     sort: sp.get('sort') || 'popularity.desc',
     lang: sp.get('lang') || '',
+    country: sp.get('country') || '',
   };
+  const by = sp.get('by');
   const fkey = JSON.stringify(filters);
   const [hideWatched, setHideWatched] = useState(false);
   const [st, setSt] = useState({ list: [], page: 0, totalPages: 1, loading: true, error: null });
@@ -88,7 +97,14 @@ export default function Discover() {
     const n = new URLSearchParams(sp);
     if (v) n.set(k, v);
     else n.delete(k);
+    n.delete('by');
     setSp(n, { replace: true });
+  };
+  const pickLink = (k, v) => {
+    const n = new URLSearchParams(sp);
+    n.delete('by');
+    n.set(k, v);
+    return `/discover?${n}`;
   };
 
   const list = hideWatched ? st.list.filter((f) => !films[f.id]?.watched) : st.list;
@@ -97,9 +113,24 @@ export default function Discover() {
     <div className="discover">
       <header className="page-head">
         <p className="kicker">Card catalog</p>
-        <h1>Discover films</h1>
-        <p className="lede">Browse the archive by genre, decade and language.</p>
+        <h1 className="page-title">Discover films</h1>
+        <p className="meta">Browse the archive by genre, decade, country and language.</p>
       </header>
+
+      {by && DIRECTORY[by] && (
+        <section className="directory" aria-labelledby="directory-title">
+          <h2 className="section-title" id="directory-title">
+            Browse by {by}
+          </h2>
+          <ul className="directory-list">
+            {DIRECTORY[by].map(([v, label]) => (
+              <li key={v}>
+                <Link to={pickLink(by, v)}>{label}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="filters">
         <label>
@@ -123,6 +154,17 @@ export default function Discover() {
             {DECADES.map((d) => (
               <option key={d} value={d}>
                 {d}s
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span>Country</span>
+          <select value={filters.country} onChange={(e) => set('country', e.target.value)}>
+            <option value="">All</option>
+            {COUNTRIES.map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
               </option>
             ))}
           </select>
@@ -158,8 +200,8 @@ export default function Discover() {
       {st.loading && <Loading />}
       {!st.loading && st.page < st.totalPages && st.list.length > 0 && (
         <div className="center">
-          <button className="btn" onClick={() => load(st.page + 1, false)}>
-            Open another drawer
+          <button type="button" className="btn" onClick={() => load(st.page + 1, false)}>
+            Load more films
           </button>
         </div>
       )}

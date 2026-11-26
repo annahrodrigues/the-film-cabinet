@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import KeyForm from '../components/KeyForm';
 import Icon from '../components/Icon';
+import { ThemeSwitch } from '../components/Panels';
 import { collect, matchAll, readFiles } from '../lib/letterboxd';
 import { exportData, useStore } from '../lib/store';
 import { downloadFile, todayISO } from '../lib/utils';
@@ -61,11 +62,17 @@ export default function Settings() {
     <div className="settings">
       <header className="page-head">
         <p className="kicker">Projection booth</p>
-        <h1>Settings</h1>
+        <h1 className="page-title">Settings</h1>
       </header>
 
-      <section className="panel">
-        <h3 className="mini-title">TMDB key</h3>
+      <section className="panel settings-panel">
+        <h2 className="panel-title">Appearance</h2>
+        <p>Follow your system, or keep the cabinet light or dark. A manual choice is remembered in this browser.</p>
+        <ThemeSwitch />
+      </section>
+
+      <section className="panel settings-panel">
+        <h2 className="panel-title">TMDB key</h2>
         <p>
           It’s what brings in posters, synopses and recommendations. Get one for free at{' '}
           <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">
@@ -76,8 +83,8 @@ export default function Settings() {
         <KeyForm />
       </section>
 
-      <section className="panel">
-        <h3 className="mini-title">Backup</h3>
+      <section className="panel settings-panel">
+        <h2 className="panel-title">Backup</h2>
         <p>
           Your cabinet is saved only in this browser. Download a backup now and then — and use it to move your data to another
           computer or phone.
@@ -113,8 +120,8 @@ export default function Settings() {
         {backupMsg && <p className={`status ${backupMsg.ok ? 'good' : 'bad'}`}>{backupMsg.msg}</p>}
       </section>
 
-      <section className="panel">
-        <h3 className="mini-title">Import from Letterboxd</h3>
+      <section className="panel settings-panel">
+        <h2 className="panel-title">Import from Letterboxd</h2>
         <p>
           On Letterboxd, go to <em>Settings → Data → Export your data</em> and upload the downloaded <strong>.zip</strong> here (or the .csv
           files). Diary, ratings, reviews, likes (they become favorites) and watchlist come along. Nothing gets deleted.
@@ -125,7 +132,7 @@ export default function Settings() {
           </button>
           <input ref={lbInput} type="file" accept=".zip,.csv" multiple hidden onChange={importLetterboxd} />
         </div>
-        {!store.settings.tmdbKey && <p className="fine">Set up the TMDB key first — it’s used to identify each film.</p>}
+        {!store.settings.tmdbKey && <p className="meta">Set up the TMDB key first — it’s used to identify each film.</p>}
         {lb?.phase === 'reading' && <p className="status">Reading files…</p>}
         {lb?.phase === 'matching' && (
           <div className="status">
@@ -155,8 +162,8 @@ export default function Settings() {
         )}
       </section>
 
-      <section className="panel danger-zone">
-        <h3 className="mini-title">Danger zone</h3>
+      <section className="panel settings-panel danger-zone">
+        <h2 className="panel-title">Danger zone</h2>
         <p>Deletes all films, lists and the diary from this browser. The TMDB key is kept.</p>
         <button
           className="btn danger"

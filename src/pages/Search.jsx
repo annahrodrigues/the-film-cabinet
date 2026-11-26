@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ErrorNote, FilmGrid, Loading } from '../components/FilmCard';
+import { ErrorNote, FilmListCard, Loading } from '../components/FilmCard';
 import { api, img, useAsync } from '../lib/tmdb';
+
+const DEPT = { Directing: 'Director', Acting: 'Actor', Writing: 'Writer', Camera: 'Cinematographer', Editing: 'Editor', Sound: 'Composer' };
 
 export default function Search() {
   const [sp] = useSearchParams();
@@ -23,42 +25,54 @@ export default function Search() {
   const total = movies.data?.total_pages || 1;
   const ppl = (people.data?.results || []).filter((p) => p.profile_path || p.known_for?.length).slice(0, 8);
 
-  if (!q) return <p className="empty">Type something in the search bar above.</p>;
+  if (!q) return <p className="empty">Type something in the search box above.</p>;
 
   return (
     <div>
       <header className="page-head">
-        <p className="kicker">Card catalog search</p>
-        <h1>“{q}”</h1>
+        <p className="kicker">Search</p>
+        <h1 className="page-title">“{q}”</h1>
       </header>
 
       {ppl.length > 0 && (
-        <section className="people-strip">
-          <h3 className="mini-title">People</h3>
-          <div className="people">
+        <section className="section">
+          <h2 className="section-title">People</h2>
+          <ul className="people">
             {ppl.map((p) => (
-              <Link to={`/person/${p.id}`} key={p.id} className="person-chip">
-                {p.profile_path ? <img src={img(p.profile_path, 'w92')} alt="" /> : <span className="avatar-blank">{p.name[0]}</span>}
+              <li key={p.id} className="person-chip">
+                {p.profile_path ? <img src={img(p.profile_path, 'w92')} alt="" /> : <span className="avatar-blank" aria-hidden="true">{p.name[0]}</span>}
                 <span>
-                  <strong>{p.name}</strong>
-                  <small>{p.known_for_department === 'Directing' ? 'Directing' : p.known_for_department === 'Acting' ? 'Acting' : p.known_for_department}</small>
+                  <Link to={`/person/${p.id}`}>{p.name}</Link>
+                  <span className="meta">{DEPT[p.known_for_department] || p.known_for_department}</span>
                 </span>
-              </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
-      <h3 className="mini-title">Films</h3>
-      {movies.error && <ErrorNote error={movies.error} />}
-      {movies.loading ? <Loading label="Searching the drawers…" /> : <FilmGrid films={results} empty="No films found." />}
-      {!movies.loading && extra.page < total && (
-        <div className="center">
-          <button className="btn" onClick={more} disabled={extra.loading}>
-            {extra.loading ? 'Loading…' : 'More results'}
-          </button>
-        </div>
-      )}
+      <section className="section">
+        <h2 className="section-title">Films</h2>
+        {movies.error && <ErrorNote error={movies.error} />}
+        {movies.loading ? (
+          <Loading label="Searching the drawers…" />
+        ) : results.length ? (
+          <div className="film-list">
+            {results.map((f) => (
+              <FilmListCard key={f.id} film={f} />
+            ))}
+          </div>
+        ) : (
+          <p className="empty">No films found.</p>
+        )}
+        {!movies.loading && extra.page < total && (
+          <div className="center">
+            <button type="button" className="btn" onClick={more} disabled={extra.loading}>
+              {extra.loading ? 'Loading…' : 'More results'}
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

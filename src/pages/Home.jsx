@@ -1,17 +1,10 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { FilmRow, SectionTitle, Poster } from '../components/FilmCard';
+import { ErrorNote, FilmGrid, FilmSection, metaLine, WatchlistButton } from '../components/FilmCard';
+import { ExplorePanel } from '../components/Panels';
 import { useStore } from '../lib/store';
 import { api, img, useAsync } from '../lib/tmdb';
-import { formatDate, formatStars, shuffle, yearOf } from '../lib/utils';
-
-function greeting() {
-  const h = new Date().getHours();
-  if (h < 5) return 'Late-night screening';
-  if (h < 12) return 'Morning matinee';
-  if (h < 18) return 'Afternoon matinee';
-  return 'Evening show';
-}
+import { formatDate, formatStars, shuffle } from '../lib/utils';
 
 export default function Home() {
   const { films, diary } = useStore();
@@ -45,65 +38,64 @@ export default function Home() {
         }
       }
     }
-    return out.slice(0, 24);
+    return out;
   }, [seedKey]);
 
   const unseen = (list) => list?.filter((f) => !films[f.id]?.watched);
-  const featured = trending.data?.results?.find((f) => f.backdrop_path && !films[f.id]?.watched) || trending.data?.results?.[0];
+  const trendingList = trending.data?.results || [];
+  const featured = trendingList.find((f) => f.backdrop_path && !films[f.id]?.watched) || trendingList[0];
+  const more = trendingList.filter((f) => f.id !== featured?.id);
 
-  const recent = [...diary].sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1)).slice(0, 8);
-  const watchlist = useMemo(() => shuffle(Object.values(films).filter((f) => f.watchlist)).slice(0, 16), [films]);
+  // latest diary entries, one per film
+  const recent = useMemo(() => {
+    const seen = new Set();
+    return [...diary]
+      .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1))
+      .filter((e) => films[e.filmId] && !seen.has(e.filmId) && seen.add(e.filmId))
+      .slice(0, 4);
+  }, [diary, films]);
+  const recentFilms = recent.map((e) => ({ ...films[e.filmId], _entry: e }));
+  const watchlist = useMemo(() => shuffle(Object.values(films).filter((f) => f.watchlist)), [films]);
 
   return (
     <div className="home">
-      <section className="hero">
-        <p className="kicker">{greeting()}</p>
-        <h1 className="hero-title">What’s on the projector today?</h1>
-        <p className="hero-date typed">
-          {new Date()
-            .toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-            .replace(/^./, (c) => c.toUpperCase())}
-        </p>
-      </section>
-
+      {trending.error && <ErrorNote error={trending.error} />}
       {featured && (
-        <Link to={`/film/${featured.id}`} className="feature">
-          <div className="feature-img" style={{ backgroundImage: `url(${img(featured.backdrop_path, 'w1280')})` }} />
-          <div className="feature-body">
-            <span className="feature-tag">Featured this week</span>
-            <h2>{featured.title}</h2>
-            <p className="typed">{yearOf(featured.release_date)}</p>
+        <section className="feature" aria-labelledby="feature-title">
+          <p className="kicker">Featured</p>
+          <Link to={`/film/${featured.id}`} className="feature-img" tabIndex={-1} aria-hidden="true">
+            {featured.backdrop_path ? <img src={img(featured.backdrop_path, 'w780')} alt="" /> : <span className="poster-blank" />}
+          </Link>
+          <div className="feature-text">
+            <h1 className="feature-title" id="feature-title">
+              <Link to={`/film/${featured.id}`}>{featured.title}</Link>
+            </h1>
+            <p className="meta strong">{metaLine(featured)}</p>
             <p className="feature-overview">{featured.overview}</p>
-            <span className="btn light">See the film</span>
-          </div>
-        </Link>
-      )}
-
-      {recent.length > 0 && (
-        <section className="row-section">
-          <SectionTitle title="Latest diary entries" more="/cabinet?tab=diary" />
-          <div className="film-row">
-            {recent.map((e) => {
-              const f = films[e.filmId];
-              if (!f) return null;
-              return (
-                <Link to={`/film/${f.id}`} className="film-card diary-mini" key={e.id}>
-                  <div className="film-card-frame">
-                    <Poster path={f.poster_path} title={f.title} />
-                  </div>
-                  <span className="card-sub">
-                    <span className="card-stars">{formatStars(e.rating)}</span>
-                    <span className="typed small">{formatDate(e.date, { short: true })}</span>
-                  </span>
-                </Link>
-              );
-            })}
+            <WatchlistButton film={featured} className="feature-btn" />
           </div>
         </section>
       )}
 
+      <ExplorePanel className="only-mobile" id="explore-home" />
+
+      <FilmSection title="More to discover" films={more} loading={trending.loading} more="/discover" />
+
+      {recentFilms.length > 0 && (
+        <section className="section">
+          <header className="section-head">
+            <h2 className="section-title">From your diary</h2>
+            <Link to="/cabinet">See diary</Link>
+          </header>
+          <FilmGrid
+            films={recentFilms}
+            captionFor={(f) => `Logged ${formatDate(f._entry.date, { short: true })}${f._entry.rating != null ? ` · ${formatStars(f._entry.rating)}` : ''}`}
+          />
+        </section>
+      )}
+
       {seeds.length > 0 && (
-        <FilmRow
+        <FilmSection
           title="For you"
           subtitle={`Because you liked ${seeds.map((s) => s.title).join(', ').replace(/, ([^,]*)$/, ' and $1')}`}
           films={forYou.data}
@@ -112,9 +104,7 @@ export default function Home() {
         />
       )}
 
-      <FilmRow title="Trending this week" films={trending.data?.results} loading={trending.loading} error={trending.error} more="/discover" />
-
-      <FilmRow
+      <FilmSection
         title="Now in theaters"
         subtitle="Playing in cinemas in Brazil"
         films={nowPlaying.data?.results}
@@ -122,13 +112,11 @@ export default function Home() {
         error={nowPlaying.error}
       />
 
-      {watchlist.length > 0 && (
-        <FilmRow title="Waiting on your watchlist" films={watchlist} more="/cabinet?tab=watchlist" />
-      )}
+      {watchlist.length > 0 && <FilmSection title="Waiting on your watchlist" films={watchlist} limit={4} more="/cabinet?tab=watchlist" />}
 
-      <FilmRow
-        title="From the archive vaults"
-        subtitle="Pre-1980 classics to discover"
+      <FilmSection
+        title="From the archive"
+        subtitle="Classics from before 1980"
         films={unseen(classics.data?.results)}
         loading={classics.loading}
         error={classics.error}
@@ -136,9 +124,7 @@ export default function Home() {
       />
 
       {!seeds.length && (
-        <p className="hint">
-          Tip: favorite ♥ or give 4+ stars to a few films and this page will start bringing recommendations made for you.
-        </p>
+        <p className="hint meta">Tip: favorite or give 4 stars or more to a few films and a “For you” section will appear here.</p>
       )}
     </div>
   );

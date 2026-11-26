@@ -1,6 +1,6 @@
 # The Film Cabinet
 
-A private film archive with an old-archive look: discover films, log what you've watched in a diary, keep a watchlist, rate and favorite.
+A private film archive — a 1970s film magazine with the structure of a 2000s personal portal: discover films, log what you've watched in a diary, keep a watchlist, rate and favorite.
 
 **Live:** https://annahrodrigues.github.io/the-film-cabinet/
 
@@ -14,6 +14,11 @@ A private film archive with an old-archive look: discover films, log what you've
 - **People**: filmographies for directors and actors, with "you've seen X of Y".
 - **Letterboxd import**: upload the .zip exported from Letterboxd to bring in your diary, ratings, reviews, likes and watchlist.
 - **Backup**: export and restore everything as JSON.
+- **Light and dark themes**: follows the system, or pick one manually (the choice is remembered).
+
+## Design
+
+The interface follows The Film Cabinet UI kit: Georgia italic for the brand and editorial titles, Arial for body text, folder-shaped tabs, underlined links, side panels with counters and labelled states such as “On your list”. Color tokens for both themes live at the top of `src/styles.css`. Layout breakpoints: up to 767 px (one column, two-column film grid), 768–1023 px (panels below the content, side by side), 1024 px and up (centered portal, max 1280 px, side panels).
 
 ## How it works
 

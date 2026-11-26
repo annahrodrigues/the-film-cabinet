@@ -1,15 +1,14 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store';
 import { img } from '../lib/tmdb';
-import { formatStars, yearOf } from '../lib/utils';
-import Icon from './Icon';
+import { formatStars, genreName, yearOf } from '../lib/utils';
 
 export function Poster({ path, title, size = 'w342', className = '' }) {
   const src = img(path, size);
   return (
     <div className={`poster ${className}`}>
       {src ? (
-        <img src={src} alt={title} loading="lazy" />
+        <img src={src} alt="" loading="lazy" />
       ) : (
         <div className="poster-blank">
           <span>{title}</span>
@@ -19,51 +18,79 @@ export function Poster({ path, title, size = 'w342', className = '' }) {
   );
 }
 
-/** Poster with quick actions (watched / watchlist / favorite). */
-export default function FilmCard({ film, caption, showTitle = true, quick = true }) {
+export const metaLine = (film) => [yearOf(film.release_date), genreName(film)].filter(Boolean).join(' · ');
+
+/** Status of a film in the cabinet, as text labels. */
+export function StatusLabels({ id }) {
+  const s = useStore().films[id];
+  if (!s) return null;
+  const parts = [];
+  if (s.watched) parts.push(<span key="w" className="status-positive">Watched</span>);
+  else if (s.watchlist) parts.push(<span key="l" className="status-positive">On your list</span>);
+  if (s.rating != null) parts.push(<span key="r" className="stars-text" aria-label={`${s.rating} stars`}>{formatStars(s.rating)}</span>);
+  if (s.favorite) parts.push(<span key="f">♥ Favorite</span>);
+  if (!parts.length) return null;
+  return <p className="status-line">{parts.flatMap((p, i) => (i ? [<span key={`d${i}`} aria-hidden="true"> · </span>, p] : [p]))}</p>;
+}
+
+/** The main "+ Watchlist" action, with labelled saved states. */
+export function WatchlistButton({ film, variant = 'primary', className = '' }) {
   const store = useStore();
   const s = store.films[film.id];
+  if (s?.watched)
+    return (
+      <span className={`btn saved static ${className}`} role="status">
+        ✓ Watched
+      </span>
+    );
+  if (s?.watchlist)
+    return (
+      <button type="button" className={`btn saved ${className}`} aria-pressed="true" title="Remove from watchlist" onClick={() => store.toggleWatchlist(film)}>
+        On your list
+      </button>
+    );
+  return (
+    <button type="button" className={`btn ${variant === 'primary' ? 'primary' : ''} ${className}`} aria-pressed="false" onClick={() => store.toggleWatchlist(film)}>
+      + Watchlist
+    </button>
+  );
+}
+
+/** Grid card: poster, underlined title, meta line and status. */
+export default function FilmCard({ film, caption }) {
   const title = film.title ?? film.name;
   return (
-    <div className="film-card">
-      <div className="film-card-frame">
-        <Link to={`/film/${film.id}`} className="poster-link" title={`${title}${film.release_date ? ` (${yearOf(film.release_date)})` : ''}`}>
-          <Poster path={film.poster_path} title={title} />
-        </Link>
-        {s && (s.watched || s.favorite || s.watchlist) && (
-          <div className="badges" aria-hidden>
-            {s.watched && <span className="badge watched"><Icon name="eye" size={12} /></span>}
-            {s.watchlist && <span className="badge watchlist"><Icon name="clock" size={12} /></span>}
-            {s.favorite && <span className="badge fav"><Icon name="heart" size={12} filled /></span>}
-          </div>
-        )}
-        {quick && (
-          <div className="quick">
-            <button className={s?.watched ? 'on watched' : ''} onClick={() => store.toggleWatched(film)} title={s?.watched ? 'Unmark as watched' : 'Mark as watched'}>
-              <Icon name="eye" size={16} />
-            </button>
-            <button className={s?.watchlist ? 'on watchlist' : ''} onClick={() => store.toggleWatchlist(film)} title={s?.watchlist ? 'Remove from watchlist' : 'Add to watchlist'}>
-              <Icon name="clock" size={16} />
-            </button>
-            <button className={s?.favorite ? 'on fav' : ''} onClick={() => store.toggleFavorite(film)} title={s?.favorite ? 'Remove from favorites' : 'Add to favorites'}>
-              <Icon name="heart" size={16} filled={!!s?.favorite} />
-            </button>
-          </div>
-        )}
+    <article className="film-card">
+      <Link to={`/film/${film.id}`} className="poster-link" tabIndex={-1} aria-hidden="true">
+        <Poster path={film.poster_path} title={title} />
+      </Link>
+      <h3 className="card-title">
+        <Link to={`/film/${film.id}`}>{title}</Link>
+      </h3>
+      <p className="meta">{metaLine(film)}</p>
+      <StatusLabels id={film.id} />
+      {caption && <p className="meta card-caption">{caption}</p>}
+    </article>
+  );
+}
+
+/** Horizontal card with the main action (search results, picks). */
+export function FilmListCard({ film }) {
+  const title = film.title ?? film.name;
+  return (
+    <article className="film-list-card">
+      <Link to={`/film/${film.id}`} tabIndex={-1} aria-hidden="true">
+        <Poster path={film.poster_path} title={title} size="w185" />
+      </Link>
+      <div>
+        <h3 className="list-card-title">
+          <Link to={`/film/${film.id}`}>{title}</Link>
+        </h3>
+        <p className="meta">{metaLine(film)}</p>
+        <StatusLabels id={film.id} />
+        <WatchlistButton film={film} variant="outline" />
       </div>
-      {showTitle && (
-        <div className="card-meta">
-          <Link to={`/film/${film.id}`} className="card-title">
-            {title}
-          </Link>
-          <span className="card-sub">
-            {yearOf(film.release_date)}
-            {s?.rating != null && <span className="card-stars">{formatStars(s.rating)}</span>}
-          </span>
-          {caption && <span className="card-caption">{caption}</span>}
-        </div>
-      )}
-    </div>
+    </article>
   );
 }
 
@@ -78,22 +105,17 @@ export function FilmGrid({ films, captionFor, empty }) {
   );
 }
 
-export function FilmRow({ title, subtitle, films, loading, error, more, empty }) {
+/** A titled section with a grid of films (used on Home, film pages…). */
+export function FilmSection({ title, subtitle, films, loading, error, more, empty, limit = 8 }) {
   return (
-    <section className="row-section">
+    <section className="section">
       <SectionTitle title={title} subtitle={subtitle} more={more} />
       {error ? (
         <ErrorNote error={error} />
       ) : loading && !films?.length ? (
-        <div className="film-row">{Array.from({ length: 8 }, (_, i) => <div className="film-card skeleton" key={i}><div className="poster" /></div>)}</div>
-      ) : films?.length ? (
-        <div className="film-row">
-          {films.map((f) => (
-            <FilmCard key={f.id} film={f} />
-          ))}
-        </div>
+        <Loading />
       ) : (
-        <p className="empty">{empty || 'Nothing here yet.'}</p>
+        <FilmGrid films={films?.slice(0, limit)} empty={empty || 'Nothing here yet.'} />
       )}
     </section>
   );
@@ -101,29 +123,28 @@ export function FilmRow({ title, subtitle, films, loading, error, more, empty })
 
 export function SectionTitle({ title, subtitle, more }) {
   return (
-    <header className="section-title">
+    <header className="section-head">
       <div>
-        <h2>{title}</h2>
-        {subtitle && <p className="section-sub">{subtitle}</p>}
+        <h2 className="section-title">{title}</h2>
+        {subtitle && <p className="meta">{subtitle}</p>}
       </div>
-      {more && (
-        <Link to={more} className="more-link">
-          see more <Icon name="arrow" size={14} />
-        </Link>
-      )}
+      {more && <Link to={more}>See more</Link>}
     </header>
   );
 }
 
 export function ErrorNote({ error }) {
-  return <p className="error-note">⚠ {error?.message || 'Something went wrong.'}</p>;
+  return (
+    <p className="error-note" role="alert">
+      {error?.message || 'Something went wrong.'}
+    </p>
+  );
 }
 
-export function Loading({ label = 'Rewinding the reel…' }) {
+export function Loading({ label = 'Loading…' }) {
   return (
-    <div className="loading">
-      <span className="reel" aria-hidden />
-      <span>{label}</span>
-    </div>
+    <p className="loading" role="status">
+      {label}
+    </p>
   );
 }
