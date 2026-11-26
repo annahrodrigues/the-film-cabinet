@@ -1,0 +1,104 @@
+// Cliente mínimo da API da TMDB (https://developer.themoviedb.org)
+import { useEffect, useState } from 'react';
+
+const BASE = 'https://api.themoviedb.org/3';
+const IMG = 'https://image.tmdb.org/t/p/';
+
+let apiKey = '';
+const cache = new Map();
+
+export function configureTmdb(key) {
+  const k = (key || '').trim();
+  if (k !== apiKey) {
+    apiKey = k;
+    cache.clear();
+  }
+}
+
+export const hasKey = () => !!apiKey;
+
+export const img = (path, size = 'w342') => (path ? `${IMG}${size}${path}` : null);
+
+export class TmdbError extends Error {}
+
+/**
+ * Aceita tanto a "API Key" (v3, 32 caracteres) quanto o
+ * "API Read Access Token" (v4, um JWT longo).
+ */
+export async function tmdb(path, params = {}, { key } = {}) {
+  const k = (key ?? apiKey).trim();
+  if (!k) throw new TmdbError('Chave da TMDB não configurada.');
+  const bearer = k.length > 40;
+  const url = new URL(BASE + path);
+  const p = { language: 'pt-BR', ...params };
+  if (!bearer) p.api_key = k;
+  for (const [a, b] of Object.entries(p)) {
+    if (b !== undefined && b !== null && b !== '') url.searchParams.set(a, b);
+  }
+  const cacheKey = url.toString() + (bearer ? `#${k.slice(-12)}` : '');
+  const useCache = key === undefined;
+  if (useCache && cache.has(cacheKey)) return cache.get(cacheKey);
+
+  const headers = { accept: 'application/json' };
+  if (bearer) headers.Authorization = `Bearer ${k}`;
+
+  const req = fetch(url, { headers }).then(async (r) => {
+    if (!r.ok) {
+      let msg = `Erro ${r.status} ao falar com a TMDB.`;
+      try {
+        const j = await r.json();
+        if (j.status_message) msg = j.status_message;
+      } catch {
+        /* ignore */
+      }
+      if (r.status === 401) msg = 'Chave da TMDB inválida.';
+      throw new TmdbError(msg);
+    }
+    return r.json();
+  });
+  if (useCache) {
+    cache.set(cacheKey, req);
+    req.catch(() => cache.delete(cacheKey));
+  }
+  return req;
+}
+
+export const api = {
+  trending: (page = 1) => tmdb('/trending/movie/week', { page }),
+  nowPlaying: (page = 1) => tmdb('/movie/now_playing', { page, region: 'BR' }),
+  upcoming: (page = 1) => tmdb('/movie/upcoming', { page, region: 'BR' }),
+  topRated: (page = 1) => tmdb('/movie/top_rated', { page }),
+  discover: (params) => tmdb('/discover/movie', { include_adult: false, ...params }),
+  search: (query, page = 1, year) => tmdb('/search/movie', { query, page, year, include_adult: false }),
+  searchPeople: (query) => tmdb('/search/person', { query, include_adult: false }),
+  movie: (id) =>
+    tmdb(`/movie/${id}`, {
+      append_to_response: 'credits,videos,recommendations,watch/providers,release_dates',
+      include_video_language: 'pt,en,null',
+    }),
+  movieEn: (id) => tmdb(`/movie/${id}`, { language: 'en-US' }),
+  recommendations: (id) => tmdb(`/movie/${id}/recommendations`),
+  person: (id) => tmdb(`/person/${id}`, { append_to_response: 'movie_credits' }),
+  personEn: (id) => tmdb(`/person/${id}`, { language: 'en-US' }),
+  validate: (key) => tmdb('/configuration', {}, { key }),
+};
+
+/** Hook simples para chamadas assíncronas. */
+export function useAsync(fn, deps) {
+  const [st, setSt] = useState({ data: null, error: null, loading: true });
+  useEffect(() => {
+    let alive = true;
+    setSt((s) => ({ ...s, loading: true, error: null }));
+    Promise.resolve()
+      .then(fn)
+      .then(
+        (data) => alive && setSt({ data, error: null, loading: false }),
+        (error) => alive && setSt({ data: null, error, loading: false }),
+      );
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return st;
+}
