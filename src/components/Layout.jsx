@@ -2,6 +2,7 @@ import { Component, Fragment, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSync } from '../lib/sync';
 import { LanguageSwitch, t, useLang } from '../lib/i18n';
+import { useInstall } from '../lib/install';
 import { CabinetPanel, ExplorePanel, ThemeSwitch } from './Panels';
 
 class ErrorBoundary extends Component {
@@ -38,6 +39,7 @@ export default function Layout() {
   const isHome = loc.pathname === '/';
   const sync = useSync();
   const { lang } = useLang();
+  const install = useInstall();
 
   useEffect(() => {
     if (loc.pathname === '/search') setQ(sp.get('q') || '');
@@ -61,6 +63,15 @@ export default function Layout() {
       <div className="portal">
         <header className="masthead">
           <div className="header-tools">
+          {install.canPrompt ? (
+            <button type="button" className="account-link install-link" onClick={() => install.prompt()}>
+              {t('Install app')}
+            </button>
+          ) : install.ios ? (
+            <Link to="/settings" className="account-link install-link">
+              {t('Install app')}
+            </Link>
+          ) : null}
           <LanguageSwitch compact />
           {sync.enabled && (
             <Link to="/account" className="account-link" aria-current={loc.pathname === '/account' ? 'page' : undefined}>

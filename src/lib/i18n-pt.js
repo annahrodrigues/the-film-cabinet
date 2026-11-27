@@ -245,6 +245,17 @@ const PT = {
   'By release decade': 'Por década de lançamento',
   'Screenings per year': 'Sessões por ano',
 
+  // app install
+  'Install app': 'Instalar app',
+  'App': 'App',
+  'Installed — you’re using the app.': 'Instalado — você está usando o app.',
+  'Install The Film Cabinet on this device to open it like an app: full screen, from your home screen, and offline.':
+    'Instale o The Film Cabinet neste aparelho para abrir como um app: em tela cheia, pela tela inicial e sem internet.',
+  'On iPhone or iPad: open this site in Safari, tap Share, then “Add to Home Screen”.':
+    'No iPhone ou iPad: abra este site no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.',
+  'In your browser’s menu, choose “Install app” or “Add to Home screen”.':
+    'No menu do navegador, escolha “Instalar app” ou “Adicionar à tela inicial”.',
+
   // settings
   'Projection booth': 'Cabine de projeção',
   'Appearance': 'Aparência',

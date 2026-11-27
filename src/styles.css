@@ -1451,7 +1451,8 @@ textarea::placeholder {
 /* up to 767: one column, search on its own row, 2-column film grid */
 @media (max-width: 767px) {
   .canvas {
-    padding: 0;
+    /* in the installed app the status bar sits over the canvas color */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   .portal {
     border: 0;

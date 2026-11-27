@@ -1,0 +1,23 @@
+{
+  "name": "The Film Cabinet",
+  "short_name": "Film Cabinet",
+  "description": "A private film archive: discover films, log what you've watched, rate and favorite.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3E8D5",
+  "theme_color": "#A45139",
+  "lang": "en",
+  "categories": ["entertainment", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Watchlist", "url": "./#/cabinet?tab=watchlist", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Diary", "url": "./#/cabinet", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

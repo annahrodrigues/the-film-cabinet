@@ -7,9 +7,11 @@ import { collect, matchAll, readFiles } from '../lib/letterboxd';
 import { exportData, useStore } from '../lib/store';
 import { downloadFile, todayISO } from '../lib/utils';
 import { hasKey, serverKeyAvailable } from '../lib/tmdb';
+import { useInstall } from '../lib/install';
 
 export default function Settings() {
   const store = useStore();
+  const install = useInstall();
   const backupInput = useRef(null);
   const lbInput = useRef(null);
   const [backupMsg, setBackupMsg] = useState(null);
@@ -66,6 +68,28 @@ export default function Settings() {
         <p className="kicker">{t('Projection booth')}</p>
         <h1 className="page-title">{t('Settings')}</h1>
       </header>
+
+      <section className="panel settings-panel" id="app">
+        <h2 className="panel-title">{t('App')}</h2>
+        {install.installed ? (
+          <p>{t('Installed — you’re using the app.')}</p>
+        ) : (
+          <>
+            <p>{t('Install The Film Cabinet on this device to open it like an app: full screen, from your home screen, and offline.')}</p>
+            {install.canPrompt && (
+              <div className="actions">
+                <button type="button" className="btn primary" onClick={() => install.prompt()}>
+                  {t('Install app')}
+                </button>
+              </div>
+            )}
+            {install.ios && <p className="meta">{t('On iPhone or iPad: open this site in Safari, tap Share, then “Add to Home Screen”.')}</p>}
+            {!install.canPrompt && !install.ios && (
+              <p className="meta">{t('In your browser’s menu, choose “Install app” or “Add to Home screen”.')}</p>
+            )}
+          </>
+        )}
+      </section>
 
       <section className="panel settings-panel">
         <h2 className="panel-title">{t('Appearance')}</h2>

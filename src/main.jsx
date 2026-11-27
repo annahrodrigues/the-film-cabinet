@@ -15,6 +15,16 @@ import Person from './pages/Person';
 import Search from './pages/Search';
 import Settings from './pages/Settings';
 import './styles.css';
+import './lib/install';
+
+// Offline support and installability (only in the published build)
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* the site still works without it */
+    });
+  });
+}
 
 const tmdb = (el) => <NeedsKey>{el}</NeedsKey>;
 

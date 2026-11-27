@@ -16,6 +16,7 @@ A private film archive — a 1970s film magazine with the structure of a 2000s p
 - **Backup**: export and restore everything as JSON.
 - **Account and sync**: sign in with just a username and a password to keep the same cabinet on your phone and computer. Anything saved before signing in is merged into the account.
 - **English or Portuguese**: switch the interface (and film titles and synopses from TMDB) to Brazilian Portuguese with the EN / PT buttons at the top of the page, or in Settings.
+- **Installable app**: add it to your phone's home screen or install it on your computer; it opens full screen and works offline for what you've already seen (`public/manifest.webmanifest`, `public/sw.js`).
 - **Light and dark themes**: follows the system, or pick one manually (the choice is remembered).
 
 ## Design
