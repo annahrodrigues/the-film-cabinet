@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#A45139"/>
-  <path d="M7 14 L7 11 L9 9 L26 9 L28 11 L28 14 Z" fill="#E8D4BA" stroke="#927963" stroke-width="1"/>
-  <rect x="7" y="14" width="50" height="43" fill="#F3E8D5" stroke="#927963" stroke-width="1.5"/>
-  <text x="32" y="45" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="27" fill="#302821">FC</text>
-</svg>

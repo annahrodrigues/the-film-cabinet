@@ -1,13 +1,13 @@
 // The Film Cabinet — service worker.
 // Keeps the app shell, film data and posters you've already seen available offline.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `fc-shell-${VERSION}`;
 const ASSETS = `fc-assets-${VERSION}`;
 const DATA = `fc-data-${VERSION}`;
 const IMAGES = `fc-images-${VERSION}`;
 const KEEP = [SHELL, ASSETS, DATA, IMAGES];
 
-const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png'];
+const SHELL_FILES = ['./', './index.html', './manifest.webmanifest', './icons/favicon.ico', './icons/favicon-32.png', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
