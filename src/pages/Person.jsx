@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ErrorNote, FilmGrid, Loading } from '../components/FilmCard';
 import { useStore } from '../lib/store';
 import { api, img, useAsync } from '../lib/tmdb';
 import { formatDate } from '../lib/utils';
 import { getLang, t } from '../lib/i18n';
+import { useKept } from '../lib/history';
 
 const byDate = (a, b) => (b.release_date || '0000').localeCompare(a.release_date || '0000');
 
@@ -23,13 +23,10 @@ export default function Person() {
   const { films, people, toggleFavoritePerson } = useStore();
   const { data, loading, error } = useAsync(() => api.person(id), [id]);
   const en = useAsync(() => (data && !data.biography && getLang() === 'pt' ? api.personEn(id) : null), [data]);
-  const [tab, setTab] = useState(null);
-  const [bioOpen, setBioOpen] = useState(false);
-
-  useEffect(() => {
-    setTab(null);
-    setBioOpen(false);
-  }, [id]);
+  // belongs to one person: starts over when the page moves on to someone else
+  const [view, setView] = useKept('view', { id });
+  const { tab = null, bioOpen = false } = view.id === id ? view : {};
+  const setTab = (k) => setView({ id, tab: k, bioOpen });
 
   if (loading && !data) return <Loading />;
   if (error) return <ErrorNote error={error} />;
@@ -79,7 +76,7 @@ export default function Person() {
             </div>
           )}
           {bio && bio.length > 600 && (
-            <button type="button" className="link-btn" onClick={() => setBioOpen((v) => !v)}>
+            <button type="button" className="link-btn" onClick={() => setView({ id, tab, bioOpen: !bioOpen })}>
               {bioOpen ? t('show less') : t('read full biography')}
             </button>
           )}

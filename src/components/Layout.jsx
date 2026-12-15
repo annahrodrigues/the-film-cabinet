@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-r
 import { useSync } from '../lib/sync';
 import { LanguageSwitch, t, useLang } from '../lib/i18n';
 import { useInstall } from '../lib/install';
+import { useGoBack, useScrollMemory } from '../lib/history';
 import { CabinetPanel, ExplorePanel, ThemeSwitch } from './Panels';
 
 class ErrorBoundary extends Component {
@@ -40,14 +41,12 @@ export default function Layout() {
   const sync = useSync();
   const { lang } = useLang();
   const install = useInstall();
+  const goBack = useGoBack();
+  useScrollMemory();
 
   useEffect(() => {
     if (loc.pathname === '/search') setQ(sp.get('q') || '');
   }, [loc.pathname, sp]);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [loc.pathname]);
 
   const submit = (e) => {
     e.preventDefault();
@@ -121,6 +120,11 @@ export default function Layout() {
 
         <div className="portal-body">
           <main className="main" id="main" tabIndex={-1}>
+            {!isHome && (
+              <button type="button" className="btn back-btn" onClick={goBack}>
+                <span aria-hidden="true">←</span> {t('Back')}
+              </button>
+            )}
             <ErrorBoundary resetKey={loc.pathname + loc.search}>
               <Fragment key={lang}>
                 <Outlet />

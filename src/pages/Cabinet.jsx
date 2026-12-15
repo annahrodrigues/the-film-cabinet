@@ -6,6 +6,7 @@ import StarRating from '../components/StarRating';
 import { useStore } from '../lib/store';
 import { api, hasKey } from '../lib/tmdb';
 import { t, tn } from '../lib/i18n';
+import { useKept } from '../lib/history';
 import { GENRES, genreLabel, formatRuntime, formatStars, isoFromTs, monthName, shuffle, yearOf } from '../lib/utils';
 
 const TABS = [
@@ -67,7 +68,7 @@ export default function Cabinet() {
 }
 
 function SortedGrid({ films, recentKey, empty, extra }) {
-  const [sort, setSort] = useState('recent');
+  const [sort, setSort] = useKept(`sort:${recentKey}`, 'recent');
   const list = useMemo(() => [...films].sort(SORTS[sort].fn(recentKey)), [films, sort, recentKey]);
   return (
     <>
@@ -338,7 +339,7 @@ function Ratings({ films }) {
 function Diary() {
   const { diary, films } = useStore();
   const years = [...new Set(diary.map((e) => e.date.slice(0, 4)))].sort().reverse();
-  const [year, setYear] = useState('');
+  const [year, setYear] = useKept('year', '');
   const list = diary
     .filter((e) => !year || e.date.startsWith(year))
     .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1));

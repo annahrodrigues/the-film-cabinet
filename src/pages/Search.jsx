@@ -1,25 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorNote, FilmListCard, Loading } from '../components/FilmCard';
 import { api, img, useAsync } from '../lib/tmdb';
 import { t } from '../lib/i18n';
+import { useKept } from '../lib/history';
 
 const DEPT = { Directing: 'Director', Acting: 'Actor', Writing: 'Writer', Camera: 'Cinematographer', Editing: 'Editor', Sound: 'Composer' };
 
 export default function Search() {
   const [sp] = useSearchParams();
   const q = (sp.get('q') || '').trim();
-  const [extra, setExtra] = useState({ list: [], page: 1, loading: false });
+  // further result pages, for this query only
+  const [pages, setPages] = useKept('pages', { q, list: [], page: 1 });
+  const extra = pages.q === q ? pages : { q, list: [], page: 1 };
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const movies = useAsync(() => (q ? api.search(q) : null), [q]);
   const people = useAsync(() => (q ? api.searchPeople(q) : null), [q]);
 
-  useEffect(() => setExtra({ list: [], page: 1, loading: false }), [q]);
-
   const more = async () => {
-    setExtra((s) => ({ ...s, loading: true }));
+    setLoadingMore(true);
     const r = await api.search(q, extra.page + 1).catch(() => null);
-    setExtra((s) => ({ list: [...s.list, ...(r?.results || [])], page: s.page + 1, loading: false }));
+    setLoadingMore(false);
+    if (r) setPages({ q, list: [...extra.list, ...r.results], page: extra.page + 1 });
   };
 
   const results = [...(movies.data?.results || []), ...extra.list];
@@ -68,8 +71,8 @@ export default function Search() {
         )}
         {!movies.loading && extra.page < total && (
           <div className="center">
-            <button type="button" className="btn" onClick={more} disabled={extra.loading}>
-              {extra.loading ? t('Loading…') : t('More results')}
+            <button type="button" className="btn" onClick={more} disabled={loadingMore}>
+              {loadingMore ? t('Loading…') : t('More results')}
             </button>
           </div>
         )}

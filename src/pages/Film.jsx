@@ -9,6 +9,7 @@ import { useStore } from '../lib/store';
 import { api, img, useAsync } from '../lib/tmdb';
 import { formatDate, formatNumber, formatRuntime, pickMeta, yearOf } from '../lib/utils';
 import { getLang, t } from '../lib/i18n';
+import { useKept } from '../lib/history';
 
 const CREW_ROLES = [
   { label: 'Director', match: (c) => c.job === 'Director' },
@@ -33,7 +34,7 @@ export default function Film() {
   const fallback = useAsync(() => (data && !data.overview && getLang() === 'pt' ? api.movieEn(id) : null), [data]);
   const [logging, setLogging] = useState(null); // null | 'new' | entry
   const [trailer, setTrailer] = useState(false);
-  const [castAll, setCastAll] = useState(false);
+  const [castAll, setCastAll] = useKept('castAll', false);
 
   const saved = store.films[id];
 

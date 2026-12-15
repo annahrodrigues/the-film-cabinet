@@ -374,6 +374,15 @@ a:hover {
   gap: var(--s4);
 }
 
+/* stays in reach while scrolling long pages */
+.back-btn {
+  position: sticky;
+  top: calc(env(safe-area-inset-top) + var(--s2));
+  z-index: 5;
+  width: fit-content;
+  margin-bottom: var(--s4);
+}
+
 /* ---------- Panels ---------- */
 .panel {
   background: var(--panel);

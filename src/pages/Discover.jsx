@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ErrorNote, FilmGrid, Loading } from '../components/FilmCard';
 import { useStore } from '../lib/store';
 import { api } from '../lib/tmdb';
 import { countryList, DECADES, GENRES, genreLabel, todayISO } from '../lib/utils';
 import { t } from '../lib/i18n';
+import { useKept } from '../lib/history';
 
 /** Options for the "browse by" lists, in the current language. */
 function directory(by) {
@@ -71,8 +72,8 @@ export default function Discover() {
   };
   const by = sp.get('by');
   const fkey = JSON.stringify(filters);
-  const [hideWatched, setHideWatched] = useState(false);
-  const [st, setSt] = useState({ list: [], page: 0, totalPages: 1, loading: true, error: null });
+  const [hideWatched, setHideWatched] = useKept('hideWatched', false);
+  const [st, setSt] = useKept('films', { list: [], page: 0, totalPages: 1, loading: true, error: null });
   const reqId = useRef(0);
 
   const load = useCallback(
@@ -85,17 +86,23 @@ export default function Discover() {
         setSt((s) => {
           const ids = new Set(reset ? [] : s.list.map((f) => f.id));
           const list = [...(reset ? [] : s.list), ...r.results.filter((f) => !ids.has(f.id))];
-          return { list, page, totalPages: Math.min(r.total_pages, 500), loading: false, error: null };
+          return { fkey, list, page, totalPages: Math.min(r.total_pages, 500), loading: false, error: null };
         });
       } catch (error) {
         if (id === reqId.current) setSt((s) => ({ ...s, loading: false, error }));
       }
     },
-    [fkey],
+    [fkey, setSt],
   );
 
   useEffect(() => {
+    // coming back to this screen: the films it had are still here
+    if (st.fkey === fkey && !st.loading && !st.error) {
+      reqId.current++; // drop any request still on its way
+      return;
+    }
     load(1, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   const set = (k, v) => {

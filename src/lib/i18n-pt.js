@@ -13,6 +13,7 @@ const PT = {
   'Account': 'Conta',
   'Account:': 'Conta:',
   'Lists': 'Listas',
+  'Back': 'Voltar',
   'Skip to content': 'Pular para o conteúdo',
   'Search films': 'Buscar filmes',
   'Search': 'Buscar',
